@@ -2,37 +2,51 @@
 
 import React from 'react';
 import { ScrollDraw } from '@scrollcraft/react';
-import { Cpu, RefreshCw, Zap, ShieldCheck } from 'lucide-react';
+import { ArrowDownToLine, Cpu, GitBranch, Layers, Moon, Zap } from 'lucide-react';
 import { Eyebrow } from './01-hero';
 
 const PIPELINE_NODES = [
   {
     step: '01',
-    name: 'MEASURE',
-    badge: 'READ ONLY',
-    icon: <Cpu className="size-4 text-lime" />,
-    detail: 'Batched geometry read. Queries viewport bounds and trigger offsets once per layout invalidation. Zero forced reflow cascades.',
+    name: 'INPUT',
+    badge: 'EVENT SYNC',
+    icon: <ArrowDownToLine className="size-4 text-lime" />,
+    detail: 'Normalizes native scroll, wheel, and touch velocity deltas into ScrollCraftRuntime signals without waking React Fiber.',
   },
   {
     step: '02',
-    name: 'DRIVER',
-    badge: 'TIME SYNC',
-    icon: <RefreshCw className="size-4 text-lime" />,
-    detail: 'Sub-frame delta synchronizer. Aligns virtual scroll velocity with native window ticks. Auto-sleeps during idle intervals.',
+    name: 'MEASURE',
+    badge: 'READ ONLY',
+    icon: <Cpu className="size-4 text-lime" />,
+    detail: 'Drains coalesced one-shot scheduleMeasure() layout queries once per invalidation. Zero forced reflow cascades.',
   },
   {
     step: '03',
-    name: 'SOLVE',
-    badge: 'NUMERIC MATH',
+    name: 'SIMULATE',
+    badge: '120 HZ STEP',
     icon: <Zap className="size-4 text-lime" />,
-    detail: 'Spatial matrix and spring dampening solver. Evaluates curves through WeakMap node caches without React reconciliation.',
+    detail: 'Advances FixedStepSpring physics (1/120s substeps, max 4) and damp() curves with frame-rate independence.',
   },
   {
     step: '04',
-    name: 'FLUSH',
+    name: 'DERIVE',
+    badge: 'SIGNALS DAG',
+    icon: <GitBranch className="size-4 text-lime" />,
+    detail: 'Evaluates glitch-free push-pull computed/derive signals and SoA Float32Array ECS parallax transforms in pure memory.',
+  },
+  {
+    step: '05',
+    name: 'COMMIT',
     badge: 'WRITE ONLY',
-    icon: <ShieldCheck className="size-4 text-lime" />,
-    detail: 'Hardware GPU compositor flush. Writes numeric translate3d and transform styles directly to DOM layers. Zero VDOM thrash.',
+    icon: <Layers className="size-4 text-lime" />,
+    detail: 'DirtyDomRenderer flushes only bitmask-flagged properties (position, scale, rotation, opacity) directly to GPU layers.',
+  },
+  {
+    step: '06',
+    name: 'SLEEP',
+    badge: 'ZERO IDLE',
+    icon: <Moon className="size-4 text-lime" />,
+    detail: 'When springs settle and queues drain, FrameScheduler cancels requestAnimationFrame automatically to save CPU and battery.',
   },
 ];
 
@@ -45,11 +59,11 @@ export function ScrollDrawSection() {
         <div className="max-w-3xl mb-16">
           <Eyebrow number="05">Vector circuit</Eyebrow>
           <h2 className="mt-7 font-display text-3xl font-extrabold uppercase leading-[0.95] text-paper sm:text-5xl">
-            The 4-Phase Game Engine Loop.<br />
+            The 6-Phase Demand-Driven Scheduler.<br />
             <span className="text-lime">Drawn in real-time.</span>
           </h2>
           <p className="mt-5 text-sm text-paper/60 leading-relaxed font-body">
-            Watch the architectural data bus draw itself as you scroll through this section. ScrollCraft strictly isolates DOM measurements from style mutations to prevent browser layout thrashing.
+            Watch the v0.5.0 execution bus draw itself as you scroll. FrameScheduler strictly orders every phase from input capture through dirty DOM commits—then stops requestAnimationFrame completely when idle.
           </p>
         </div>
 
@@ -83,8 +97,8 @@ export function ScrollDrawSection() {
             </svg>
           </div>
 
-          {/* 4 Architectural Pipeline Nodes */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 6 Architectural Pipeline Nodes */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {PIPELINE_NODES.map((node) => (
               <div
                 key={node.step}
@@ -122,7 +136,7 @@ export function ScrollDrawSection() {
 
           <div className="mt-8 pt-4 border-t border-paper/10 flex items-center justify-between text-xs font-mono text-paper/40">
             <span className="text-lime">Dogfooded via &lt;ScrollDraw scrub=&#123;true&#125; stroke=&quot;#d9fe00&quot; /&gt;</span>
-            <span>Vector path synchronizes directly with native scroll updates</span>
+            <span>INPUT → MEASURE → SIMULATE → DERIVE → COMMIT → SLEEP</span>
           </div>
 
         </div>

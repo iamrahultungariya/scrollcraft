@@ -35,8 +35,8 @@ const FinalCTASection = dynamic(
 );
 
 export const metadata: Metadata = {
-  title: 'ScrollCraft — The Zero-VDOM Scroll Engine for React',
-  description: 'Composable primitives and low-level reactive hooks for parallax, reveals, pins, and scroll timelines with zero React re-renders.',
+  title: 'ScrollCraft v0.5.0 — Signal-Driven Motion Engine for React',
+  description: 'A high-precision motion engine for React and Next.js powered by reactive signals, a 6-phase demand-driven scheduler, and dirty DOM rendering with zero React re-renders.',
 };
 
 export default function HomePage() {

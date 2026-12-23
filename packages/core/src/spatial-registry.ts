@@ -10,6 +10,7 @@
  */
 
 import { clamp } from './math';
+import { defaultScheduler } from './runtime/scheduler';
 
 export interface SpatialTriggerConfig {
   id: string;
@@ -87,7 +88,7 @@ export class SpatialTriggerRegistry {
   public scheduleRefresh = (): void => {
     if (this.refreshScheduled || typeof window === 'undefined') return;
     this.refreshScheduled = true;
-    requestAnimationFrame(() => {
+    defaultScheduler.scheduleMeasure(() => {
       this.refreshScheduled = false;
       this.refresh();
     });
@@ -271,9 +272,12 @@ export class SpatialTriggerRegistry {
         }
       }
 
+      const prevProgress = state.progress;
       state.progress = progress;
       state.isActive = isActive;
-      state.config.onUpdate?.(progress, scrollY);
+      if (isActive || progress !== prevProgress) {
+        state.config.onUpdate?.(progress, scrollY);
+      }
     }
   }
 

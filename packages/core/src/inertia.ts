@@ -10,6 +10,12 @@ import { InertiaConfig, ScrollMetrics, LenisScrollEvent, SpringConfig, SpringSta
 import { inputNormalizer } from './input-normalizer';
 import { motionStore } from './motion-preference';
 import { snapToDevicePixel, springStep } from './math';
+import type { ScrollCraftRuntime } from './runtime/runtime';
+
+export interface InertiaInitOptions {
+  /** Bind passive native scroll listeners only, skipping Lenis smooth inertia. */
+  nativeOnly?: boolean;
+}
 
 export class InertiaEngine {
   private lenis: Lenis | null = null;
@@ -32,6 +38,7 @@ export class InertiaEngine {
   private prevScrollRestoration: string | null = null;
   private unsubMotion: (() => void) | null = null;
   private nativeScrollBound: boolean = false;
+  private nativeOnly: boolean = false;
 
   private springVelocity: number = 0;
   private springStepState: SpringState = { position: 0, velocity: 0, settled: true };
@@ -49,7 +56,8 @@ export class InertiaEngine {
   };
 
   private onNativeScroll = (): void => {
-    this.syncInitialMetrics();
+    const prevScroll = this.metrics.scroll;
+    this.syncInitialMetrics(prevScroll);
     this.notify();
   };
 
@@ -114,9 +122,10 @@ export class InertiaEngine {
     }
   }
 
-  public init(): void {
+  public init(options?: InertiaInitOptions): void {
     if (typeof window === 'undefined' || this.isInitialized) return;
     this.isInitialized = true;
+    this.nativeOnly = Boolean(options?.nativeOnly);
 
     // Passive listeners for hardware input classification & autonomous wake
     window.addEventListener('wheel', this.onWheel, { passive: true });
@@ -128,19 +137,22 @@ export class InertiaEngine {
     // Populate initial metrics from DOM
     this.syncInitialMetrics();
 
-    // WCAG 2.1 AAA Accessibility: disable smooth inertia when prefers-reduced-motion is active
-    if (this.config.respectReducedMotion && motionStore.isReduced()) {
+    // Native-only mode (smooth={false}) or WCAG 2.1 AAA prefers-reduced-motion:
+    // track real browser scroll metrics with zero Lenis hijacking.
+    if (this.nativeOnly || (this.config.respectReducedMotion && motionStore.isReduced())) {
       if (!this.nativeScrollBound) {
         window.addEventListener('scroll', this.onNativeScroll, { passive: true });
         this.nativeScrollBound = true;
       }
 
-      this.unsubMotion = motionStore.subscribe((isReduced) => {
-        if (!isReduced) {
-          this.destroy();
-          this.init();
-        }
-      });
+      if (!this.nativeOnly) {
+        this.unsubMotion = motionStore.subscribe((isReduced) => {
+          if (!isReduced) {
+            this.destroy();
+            this.init();
+          }
+        });
+      }
       return;
     }
 
@@ -282,6 +294,12 @@ export class InertiaEngine {
     return () => this.subscribers.delete(callback);
   }
 
+  public connectRuntime(runtime: ScrollCraftRuntime): () => void {
+    return this.subscribe((metrics) => {
+      runtime.updateScrollMetrics(metrics);
+    });
+  }
+
   public onRemeasure(callback: () => void): () => void {
     this.remeasureListeners.add(callback);
     return () => this.remeasureListeners.delete(callback);
@@ -343,20 +361,34 @@ export class InertiaEngine {
     }
   }
 
-  private syncInitialMetrics(): void {
+  private syncInitialMetrics(prevScroll?: number): void {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const rawScrollY = window.scrollY || window.pageYOffset || 0;
+    const scrollY = this.config.subpixelSnap ? snapToDevicePixel(rawScrollY) : rawScrollY;
     const maxScroll = Math.max(
       0,
       document.documentElement.scrollHeight - window.innerHeight
     );
     const progress = maxScroll > 0 ? scrollY / maxScroll : 0;
+    const delta = prevScroll !== undefined ? scrollY - prevScroll : 0;
+    const direction: 1 | -1 | 0 = delta > 0 ? 1 : delta < 0 ? -1 : 0;
+
+    if (
+      this.metrics.scroll === scrollY &&
+      this.metrics.limit === maxScroll &&
+      this.metrics.velocity === delta &&
+      this.metrics.direction === direction &&
+      this.metrics.progress === progress &&
+      this.metrics.target === scrollY
+    ) {
+      return;
+    }
 
     this.metrics = {
       scroll: scrollY,
       limit: maxScroll,
-      velocity: 0,
-      direction: 0,
+      velocity: delta,
+      direction,
       progress,
       current: scrollY,
       target: scrollY,
@@ -373,17 +405,32 @@ export class InertiaEngine {
     const velocity = e.velocity ?? 0;
     const direction = (e.direction ?? (velocity > 0 ? 1 : velocity < 0 ? -1 : 0)) as 1 | -1 | 0;
     const progress = e.progress ?? (limit > 0 ? scroll / limit : 0);
+    const target = e.targetScroll ?? scroll;
 
-    this.metrics.scroll = scroll;
-    this.metrics.limit = limit;
-    this.metrics.velocity = velocity;
-    this.metrics.direction = direction;
-    this.metrics.progress = progress;
-    this.metrics.current = scroll;
-    this.metrics.target = e.targetScroll ?? scroll;
-    this.metrics.maxScroll = limit;
+    // Emit a new immutable snapshot only when at least one metric changed.
+    // Prevents stale reference comparisons in React useSyncExternalStore.
+    if (
+      this.metrics.scroll === scroll &&
+      this.metrics.limit === limit &&
+      this.metrics.velocity === velocity &&
+      this.metrics.direction === direction &&
+      this.metrics.progress === progress &&
+      this.metrics.target === target
+    ) {
+      return;
+    }
 
-    // this.updatePerformanceAttributes(Math.abs(velocity));
+    this.metrics = {
+      scroll,
+      limit,
+      velocity,
+      direction,
+      progress,
+      current: scroll,
+      target,
+      maxScroll: limit,
+    };
+
     this.notify();
   };
 

@@ -6,6 +6,7 @@
 
 import { VisibilityCallback, VisibilityOptions } from './types';
 import { ticker } from './ticker';
+import { defaultScheduler } from './runtime/scheduler';
 
 export class GlobalVisibilityManager {
   private static instance: GlobalVisibilityManager | null = null;
@@ -17,7 +18,7 @@ export class GlobalVisibilityManager {
   // Single coalesced queue to absorb rapid scroll bursts
   private pendingEntries: IntersectionObserverEntry[] = [];
   private isDrainScheduled = false;
-  private rafId: number | null = null;
+  private cancelDrain: (() => void) | null = null;
 
   private constructor(private options: VisibilityOptions = {}) {
     this.initObserver();
@@ -41,14 +42,14 @@ export class GlobalVisibilityManager {
 
       if (!this.isDrainScheduled) {
         this.isDrainScheduled = true;
-        this.rafId = requestAnimationFrame(this.drainPendingEntries);
+        this.cancelDrain = defaultScheduler.scheduleMeasure(this.drainPendingEntries);
       }
     }, { rootMargin, threshold });
   }
 
   private drainPendingEntries = (): void => {
     this.isDrainScheduled = false;
-    this.rafId = null;
+    this.cancelDrain = null;
 
     const entries = this.pendingEntries;
     this.pendingEntries = [];
@@ -135,7 +136,8 @@ export class GlobalVisibilityManager {
    */
   public flush(): void {
     if (this.isDrainScheduled) {
-      if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+      this.cancelDrain?.();
+      this.cancelDrain = null;
       this.drainPendingEntries();
     }
   }
@@ -144,10 +146,8 @@ export class GlobalVisibilityManager {
    * Resets and disconnects the singleton observer.
    */
   public destroy(): void {
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    this.cancelDrain?.();
+    this.cancelDrain = null;
     this.isDrainScheduled = false;
     this.pendingEntries = [];
     this.observer?.disconnect();

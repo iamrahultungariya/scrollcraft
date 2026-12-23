@@ -34,5 +34,10 @@ export * from './style-registry';
 export * from './trigger-compiler';
 export * from './adaptive-quality';
 export { FastTransformBuffer, SC_STATE_KEY, type ElementTransformRecord } from './fast-transform';
+export * from './signals';
+export * from './runtime';
+export * from './renderers';
+export * from './physics';
+export * from './ecs';
 export * from './spatial-registry';
 

@@ -1769,33 +1769,4 @@ export function EngineMetricsDemo() {
 const scrollY = useScrollState((m) => m.scroll);
 const tier = useScrollCraftTier();`,
   },
-
-  {
-    id: 'robust',
-    slug: 'robust',
-    category: 'components',
-    title: 'Robust Testing Lab',
-    shortDescription: 'Live resilience verification suite: adversarial math fuzzing, chaos lifecycle, and zero-leak soak.',
-    fullDescription:
-      'Interactive testing lab using all ScrollCraft primitives and hooks. Validates adversarial math fuzzing, chaos unmount bursts, instant coordinate synchronization, clock recovery, memory leak soak, and FrustumShield culling.',
-    tags: ['Resilience', 'Fuzzing', 'Chaos Testing', 'Memory Soak', 'Primitives', 'Hooks'],
-    driver: 'Audit Utility',
-    runwayHeight: '180vh',
-    features: [
-      'Adversarial mathematical fuzzing (NaN, Infinity, dt spikes)',
-      'Chaos rapid 50ms unmount burst under StrictMode',
-      'Compositor parity and instant 1,000px coordinate synchronization',
-      'Clock jitter and 5,000ms tab suspension recovery',
-      'Memory soak test with zero residual task leak invariant',
-      'FrustumShield offscreen culling saving 90% GPU composition',
-      '400-span TextReveal settled-gating workload reduction',
-    ],
-    gotchas: [
-      'For the dedicated full-screen laboratory with live interactive runners, visit /test/robust directly.',
-    ],
-    props: [],
-    code: `// Visit /test/robust for the full interactive stress laboratory.`,
-    usageCode: `// Run all automated unit and resilience tests via CLI:
-pnpm test`,
-  },
 ];

@@ -13,7 +13,7 @@ interface TestItemCardProps {
 export const TestItemCard: React.FC<TestItemCardProps> = ({ item, index }) => {
   return (
     <Link
-      href={item.slug === 'robust' ? '/test/robust' : `/test/${item.slug}`}
+      href={`/test/${item.slug}`}
       className="group relative flex flex-col justify-between border border-line-soft hover:border-accent bg-bg/40 hover:bg-bg transition-colors duration-150 cursor-pointer font-body"
     >
       <div>

@@ -68,8 +68,12 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
 
   const copyPrompt = () => {
     const promptContent = `# ScrollCraft Developer Context (llms.txt)
-Package: @scrollcraft/core@beta @scrollcraft/react@beta
-Architecture: Zero React re-renders, 3-phase microtask RAF loop, RSC & Slot (<asChild>) native.
+Package: @scrollcraft/core@0.5.0 @scrollcraft/react@0.5.0
+Architecture: Glitch-free Signals DAG, 6-phase demand-driven scheduler (INPUT → MEASURE → SIMULATE → DERIVE → COMMIT → SLEEP), DirtyDomRenderer bitmask writes, FixedStepSpring (120 Hz), selective SoA ECS, RSC & Slot (asChild) native.
+Declarative Motion:
+- <ScrollCraft> (alias of <ScrollProvider>)
+- <Motion.div style={{ y, opacity }} /> | <Motion.div scroll={{ y: [100, 0], opacity: [0, 1] }} />
+v0.5.0 Signal Hooks: useScroll, useTransform, useSpring, useSignalValue
 Key Primitives:
 - <Parallax speed={-0.2} direction="vertical" clamp={[-100, 100]} />
 - <Reveal direction="up" distance={30} duration={0.6} threshold={0.15} />
@@ -82,7 +86,8 @@ Key Primitives:
 - <HorizontalScroll />
 - <TextReveal />
 - <Magnetic />
-Key Hooks: useScrollProgress, useParallax, useReveal, usePin, useScrollTransform, useScrollTimeline, useScrollDirection, useTicker.
+Legacy/Low-Level Hooks: useScrollProgress, useParallax, useReveal, usePin, useScrollTransform, useScrollDraw, useScrollTimeline, useScrollDirection, useTicker, useRenderTracker, useScrollRestoration, useTextReveal.
+Subpath Exports: @scrollcraft/core/{signals,runtime,renderers,physics,ecs} • @scrollcraft/react/{hooks,motion}
 Documentation: https://scrollcraft.dev/docs`;
 
     navigator.clipboard.writeText(promptContent);

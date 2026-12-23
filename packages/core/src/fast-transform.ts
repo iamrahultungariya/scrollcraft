@@ -163,7 +163,7 @@ export class FastTransformBuffer {
       let totalRotateZ = 0;
       let minOpacity = 1;
       let hasOpacity = false;
-      let rawStrings: string[] = [];
+      let composed = record.baseTransform || '';
 
       for (const t of record.owners.values()) {
         if (t.x !== undefined) totalX += t.x;
@@ -184,17 +184,7 @@ export class FastTransformBuffer {
           hasOpacity = true;
         }
         if (t.rawString) {
-          rawStrings.push(t.rawString);
-        }
-      }
-
-      // Build composed transform string with subpixel snapping
-      let composed = record.baseTransform || '';
-
-      if (rawStrings.length > 0) {
-        for (let i = 0; i < rawStrings.length; i++) {
-          const raw = rawStrings[i];
-          if (raw) composed = composed ? `${composed} ${raw}` : raw;
+          composed = composed ? `${composed} ${t.rawString}` : t.rawString;
         }
       }
 

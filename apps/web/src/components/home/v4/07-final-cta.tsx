@@ -22,7 +22,7 @@ export function FinalCTASection() {
           {/* Left: Copy & Actions */}
           <div>
             <div className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-ink/60">
-              08 &bull; PRODUCTION SIZING
+              08 &bull; SCROLLCRAFT v0.5.0
             </div>
 
             <h2 className="mt-5 font-display text-4xl sm:text-6xl font-extrabold uppercase leading-[0.95] tracking-tight">
@@ -62,7 +62,7 @@ export function FinalCTASection() {
                 className="group inline-flex items-center gap-2 rounded-md bg-ink px-6 py-3 font-display text-xs font-bold uppercase text-lime hover:bg-ink/90 transition-all shadow-md active:scale-95"
               >
                 <FlaskConical className="size-4" />
-                <span>Open Test Lab (25 Demos)</span>
+                <span>Open Test Lab (26 Demos)</span>
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link

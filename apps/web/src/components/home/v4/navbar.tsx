@@ -10,7 +10,7 @@ import { GithubIcon } from '@/components/ui/social-icons';
 const NAV_LINKS = [
   { href: '/docs', label: 'DOCS' },
   { href: '/showcase', label: 'SHOWCASE' },
-  { href: '/test', label: 'TEST LAB', badge: '25' },
+  { href: '/test', label: 'TEST LAB', badge: '26' },
 ];
 
 export function Navbar() {

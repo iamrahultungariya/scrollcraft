@@ -63,8 +63,12 @@ export const DOCS_CATEGORIES: DocCategory[] = [
   {
     id: 'hooks',
     title: 'Reactive Hooks',
-    badge: 'Beta',
+    badge: 'v0.5.0',
     items: [
+      { id: 'use-scroll', title: 'useScroll', badge: 'New' },
+      { id: 'use-transform', title: 'useTransform', badge: 'New' },
+      { id: 'use-spring', title: 'useSpring', badge: 'New' },
+      { id: 'use-signal-value', title: 'useSignalValue', badge: 'New' },
       { id: 'use-scroll-progress', title: 'useScrollProgress' },
       { id: 'use-parallax', title: 'useParallax' },
       { id: 'use-reveal', title: 'useReveal' },
@@ -97,7 +101,7 @@ export const DOCS_CATEGORIES: DocCategory[] = [
     id: 'architecture',
     title: 'Architecture & Perf',
     items: [
-      { id: 'three-phase-ticker', title: '3-Phase Ticker' },
+      { id: 'three-phase-ticker', title: '6-Phase Scheduler & Signals' },
       { id: 'reduced-motion', title: 'Reduced Motion (A11y)' },
       { id: 'benchmark', title: 'Engine Comparison' },
     ],

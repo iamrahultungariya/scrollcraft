@@ -51,23 +51,12 @@ export const StackedCards = React.memo(
         ? cards
         : React.Children.toArray(children);
 
-    const estimatedCardHeight = 360;
-    const exitOffscreenBuffer =
-      top + (cardItems.length > 0 ? (cardItems.length - 1) * offset : 0) + estimatedCardHeight;
-    const computedHeight =
-      cardItems.length > 0
-        ? cardItems.length * estimatedCardHeight +
-          (cardItems.length - 1) * cardDistance +
-          exitRunway +
-          exitOffscreenBuffer
-        : 800;
-
     const resolvedHeight =
       height !== undefined
         ? typeof height === 'number'
           ? `${height}px`
           : height
-        : `${Math.max(computedHeight, 800)}px`;
+        : undefined;
 
     useEffect(() => {
       const container = internalRef.current;
@@ -138,29 +127,39 @@ export const StackedCards = React.memo(
 
     const mergedRef = composeRefs(forwardedRef, internalRef);
 
-    const cardsList = cardItems.map((card, index) => (
-      <React.Fragment key={index}>
-        <div
-          ref={(el) => {
-            cardRefs.current[index] = el;
-          }}
-          className="w-full origin-top sticky"
-          style={{
-            top: `${top + index * offset}px`,
-            zIndex: index + 1,
-            marginBottom: '0px',
-          }}
-        >
-          {card}
-        </div>
-        {index < cardItems.length - 1 && (
+    const cardsList = cardItems.map((card, index) => {
+      // Equalize the sticky release boundary across all cards so the last card
+      // never pushes up earlier and overlaps previously stacked cards on exit.
+      const tailOffset = Math.max(0, (cardItems.length - 1 - index) * offset);
+      const spacerHeight = Math.max(0, cardDistance - tailOffset);
+
+      return (
+        <React.Fragment key={index}>
           <div
-            style={{ height: `${cardDistance}px` }}
-            aria-hidden="true"
-          />
-        )}
-      </React.Fragment>
-    ));
+            ref={(el) => {
+              cardRefs.current[index] = el;
+            }}
+            className="w-full origin-top sticky"
+            style={{
+              position: 'sticky',
+              top: `${top + index * offset}px`,
+              zIndex: index + 1,
+              marginBottom: '0px',
+              paddingBottom: `${tailOffset}px`,
+              transformOrigin: 'top center',
+            }}
+          >
+            {card}
+          </div>
+          {index < cardItems.length - 1 && spacerHeight > 0 && (
+            <div
+              style={{ height: `${spacerHeight}px` }}
+              aria-hidden="true"
+            />
+          )}
+        </React.Fragment>
+      );
+    });
 
     if (asChild && React.isValidElement(children)) {
       const child = children as React.ReactElement<any>;
@@ -171,7 +170,13 @@ export const StackedCards = React.memo(
         ...child.props,
         ref: combinedRef,
         className: ['relative w-full', className, child.props.className].filter(Boolean).join(' '),
-        style: { position: 'relative', minHeight: resolvedHeight, ...style, ...child.props.style },
+        style: {
+          position: 'relative',
+          ...(resolvedHeight ? { minHeight: resolvedHeight } : null),
+          paddingBottom: `${exitRunway}px`,
+          ...style,
+          ...child.props.style,
+        },
         children: cardsList,
       });
     }
@@ -180,7 +185,12 @@ export const StackedCards = React.memo(
       <div
         ref={mergedRef}
         className={`relative w-full ${className}`}
-        style={{ position: 'relative', minHeight: resolvedHeight, ...style }}
+        style={{
+          position: 'relative',
+          ...(resolvedHeight ? { minHeight: resolvedHeight } : null),
+          paddingBottom: `${exitRunway}px`,
+          ...style,
+        }}
         {...domProps}
       >
         {cardsList}

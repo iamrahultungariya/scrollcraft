@@ -22,13 +22,99 @@ interface DocHooksProps {
 interface HookReference {
   name: string;
   signature: string;
-  status: 'Beta' | 'Alpha' | 'v0.2.0 (Coming Soon)';
+  status: 'Stable' | 'Beta' | 'Alpha' | 'Coming Soon';
   code: string;
   whatItDoes: string;
   capabilities: { param: string; type: string; desc: string }[];
 }
 
 const HOOKS_DATA: Record<string, HookReference> = {
+  'use-scroll': {
+    name: 'useScroll',
+    signature: 'useScroll(options?: { target?, offset?, runtime? }): UseScrollReturn',
+    status: 'Beta',
+    code: `import { Motion, useScroll, useTransform } from '@scrollcraft/react';
+
+export function Hero() {
+  const { scrollY, progress } = useScroll();
+  const y = useTransform(progress, [0, 1], [0, 240]);
+
+  return <Motion.div style={{ y }}>Scroll: {scrollY.peek()}</Motion.div>;
+}`,
+    whatItDoes: 'Returns stable reactive signals (scrollY, progress, velocity, direction) with zero React re-renders during continuous scroll.',
+    capabilities: [
+      { param: 'scrollY', type: 'ReadonlySignal<number>', desc: 'Current scroll offset in pixels from ScrollCraftRuntime.' },
+      { param: 'progress', type: 'ReadonlySignal<number>', desc: 'Normalized [0..1] progress (global or scoped to options.target).' },
+      { param: 'velocity', type: 'ReadonlySignal<number>', desc: 'Instantaneous scroll velocity signal.' },
+      { param: 'direction', type: 'ReadonlySignal<1 | -1 | 0>', desc: 'Active scroll direction vector signal.' },
+      { param: 'options.offset', type: '[string, string]', desc: "Trigger offsets for target ref (default: ['top bottom', 'bottom top'])." },
+    ],
+  },
+
+  'use-transform': {
+    name: 'useTransform',
+    signature: 'useTransform(source, inputRange, outputRange, options?) | useTransform(source, mapper)',
+    status: 'Beta',
+    code: `import { Motion, useScroll, useTransform } from '@scrollcraft/react';
+
+export function ScaleCard() {
+  const { progress } = useScroll();
+  const scale = useTransform(progress, [0, 0.5, 1], [0.85, 1, 0.92]);
+  const opacity = useTransform(progress, [0, 1], [0.2, 1]);
+
+  return <Motion.div style={{ scale, opacity }}>Derived Signal</Motion.div>;
+}`,
+    whatItDoes: 'Derives a memoized ReadonlySignal using 2-stop linear, multi-stop piecewise interpolation, or a custom mapper.',
+    capabilities: [
+      { param: 'source', type: 'ReadonlySignal<T>', desc: 'Upstream reactive signal to derive from.' },
+      { param: 'inputRange', type: 'readonly number[]', desc: 'Sorted input stops (2 or more numeric stops).' },
+      { param: 'outputRange', type: 'readonly number[]', desc: 'Corresponding output values for piecewise linear mapping.' },
+      { param: 'options.clamp', type: 'boolean', desc: 'Clamp mapped output to outputRange bounds (default: true).' },
+    ],
+  },
+
+  'use-spring': {
+    name: 'useSpring',
+    signature: 'useSpring(source: ReadonlySignal<number> | number, config?): ReadonlySignal<number>',
+    status: 'Beta',
+    code: `import { Motion, useScroll, useTransform, useSpring } from '@scrollcraft/react';
+
+export function SpringLayer() {
+  const { scrollY } = useScroll();
+  const targetY = useTransform(scrollY, [0, 1000], [0, 300]);
+  const smoothY = useSpring(targetY, { stiffness: 120, damping: 20 });
+
+  return <Motion.div style={{ y: smoothY }}>120 Hz Spring</Motion.div>;
+}`,
+    whatItDoes: 'Smooths a signal or numeric target using FixedStepSpring (120 Hz substeps) and sleeps the scheduler when settled.',
+    capabilities: [
+      { param: 'stiffness', type: 'number', desc: 'Spring tension constant (default: 120).' },
+      { param: 'damping', type: 'number', desc: 'Damping coefficient (default: 20).' },
+      { param: 'mass', type: 'number', desc: 'Simulated mass (default: 1).' },
+      { param: 'precision', type: 'number', desc: 'Settle threshold before sleeping scheduler task (default: 0.001).' },
+    ],
+  },
+
+  'use-signal-value': {
+    name: 'useSignalValue',
+    signature: 'useSignalValue<T>(sig: ReadonlySignal<T>, serverValue?: T): T',
+    status: 'Beta',
+    code: `import { useScroll, useTransform, useSignalValue } from '@scrollcraft/react';
+
+export function PercentBadge() {
+  const { progress } = useScroll();
+  const pct = useTransform(progress, (p) => Math.round(p * 100));
+  const value = useSignalValue(pct);
+
+  return <span>{value}%</span>;
+}`,
+    whatItDoes: 'Explicit opt-in React subscription using useSyncExternalStore — safe for React 18/19 concurrent rendering and SSR.',
+    capabilities: [
+      { param: 'sig', type: 'ReadonlySignal<T>', desc: 'Signal to subscribe to for UI rendering.' },
+      { param: 'serverValue', type: 'T', desc: 'Optional SSR snapshot fallback (defaults to sig.peek()).' },
+    ],
+  },
+
   'use-scroll-progress': {
     name: 'useScrollProgress',
     signature: 'useScrollProgress(options?: { reactive?: boolean })',
@@ -380,7 +466,7 @@ export function KineticTitle() {
 
 export function CanvasAnimation() {
   useTicker((dt) => {
-    // Runs inside ScrollCraft deterministic 4-phase microtask loop
+    // Runs inside ScrollCraft's 6-phase demand-driven scheduler
     drawFrame(dt);
   }, 'render');
 
@@ -506,8 +592,8 @@ export const DocHooks: React.FC<DocHooksProps> = ({ hookId }) => {
         </div>
         <span className="text-xs text-muted font-body">
           {isComingSoon
-            ? 'Scheduled for ScrollCraft v0.3.0 • Universal Dual API support'
-            : 'Production hardened • Direct ref mutation without state churn'}
+            ? 'Planned roadmap item • Universal Dual API support'
+            : 'v0.5.0 ready • Direct ref/signal mutation without state churn'}
         </span>
       </div>
     </div>

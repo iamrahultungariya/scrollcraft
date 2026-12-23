@@ -10,6 +10,7 @@ import type {
   SpringConfig,
   ElementTransform,
   InertiaEngine,
+  ScrollCraftRuntime,
   ScrollValue,
   TransformProperties,
   PropertyTimeline,
@@ -25,6 +26,7 @@ export type {
   SpringConfig,
   ElementTransform,
   InertiaEngine,
+  ScrollCraftRuntime,
   ScrollValue,
   TransformProperties,
   PropertyTimeline,
@@ -109,6 +111,7 @@ export type ScrollCraftProviderProps = ScrollProviderProps;
 
 export interface ScrollContextValue {
   engine: InertiaEngine | null;
+  runtime?: ScrollCraftRuntime | null;
   scrollTo: (
     target: number | string | HTMLElement,
     options?: {

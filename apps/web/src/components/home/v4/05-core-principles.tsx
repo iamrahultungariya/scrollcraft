@@ -27,23 +27,23 @@ const PRINCIPLES = [
   },
   {
     code: 'SPEC-03',
-    name: 'Layout Thrashing Prevention',
-    term: 'Batched Read-Before-Write Phase Isolation',
+    name: '6-Phase Demand-Driven Scheduler',
+    term: 'INPUT → MEASURE → SIMULATE → DERIVE → COMMIT → SLEEP',
     icon: <RefreshCw className="size-4 text-lime" />,
-    guarantee: 'Elimination of forced reflow cascades',
+    guarantee: '0 forced reflows & 0 idle RAF callbacks',
     details:
-      'Browsers stall when getBoundingClientRect() and style.transform mutations alternate within the same frame. ScrollCraft enforces a 3-phase microtask loop that batches all viewport queries into Phase 1 (Measure) before executing style writes in Phase 3 (Render).',
-    metrics: ['Separated read/write passes', 'ResizeObserver pool caching', 'Idle sleep mode during dormancy'],
+      'Every frame runs strictly ordered phases so layout reads never interleave with DOM writes. When springs settle and pending queues drain, FrameScheduler cancels requestAnimationFrame automatically to save CPU and battery.',
+    metrics: ['Coalesced one-shot reads/writes', 'Automatic idle RAF sleep', 'Bitmask dirty DOM writes'],
   },
   {
     code: 'SPEC-04',
-    name: 'Subpixel Precision',
-    term: 'Velocity-Gated Kinetic Damping',
+    name: 'Frame-Rate-Independent Physics',
+    term: 'Exponential Damping & Fixed-Timestep Springs',
     icon: <Zap className="size-4 text-lime" />,
-    guarantee: 'Eliminates trackpad micro-stutter & jitter',
+    guarantee: 'Consistent feel across 60 / 90 / 120 / 144 Hz',
     details:
-      'Subpixel rounding errors on high-DPI displays create perceptible micro-stutter during low-velocity gliding. ScrollCraft clamps fractional remainders and applies exponential spring damping until velocity settles below 0.001 px/ms.',
-    metrics: ['Subpixel modulo wrap', 'Exponential velocity decay', 'Spring momentum restoration'],
+      'Standardized damp() and FixedStepSpring (120 Hz internal substeps, bounded to 4 substeps per frame) prevent overshoot divergence after long frames or background tab resumes across 6 built-in presets.',
+    metrics: ['FIXED_SPRING_DT = 1/120s', '6 presets: precise → inertial', 'Zero overshoot backlog'],
   },
   {
     code: 'SPEC-05',

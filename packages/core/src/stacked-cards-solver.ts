@@ -187,10 +187,11 @@ export class StackedCardsSolver {
       const card = this.cards[i];
 
       if (card.isSticky) {
-        // Sticky cards are anchored by CSS sticky.
-        // During the exit window (scrollY > maxPinY), apply negative Y transform
-        // to move all cards upward together in unison, preserving the cascade stack!
-        card.currentY = scrollY > maxPinY ? -(scrollY - maxPinY) : 0;
+        // CSS position: sticky naturally anchors cards inside the container and releases
+        // them cleanly when the container exits the viewport. Applying an extra negative
+        // translateY on top of sticky release causes cards to double-scroll offscreen and
+        // leaves a blank gap. Keep currentY at 0 for sticky cards.
+        card.currentY = 0;
         card.currentScale = 1;
         card.currentOpacity = 1;
         card.isBuried = false;

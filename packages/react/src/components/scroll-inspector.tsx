@@ -248,37 +248,67 @@ export function ScrollInspector({
             e.stopPropagation();
             setCollapsed(false);
           }}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#08080a]/90 text-zinc-300 border border-zinc-800/90 shadow-2xl backdrop-blur-md hover:border-zinc-700 hover:text-white transition-all cursor-pointer group"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#09090b] text-zinc-200 border border-[#27272a] shadow-lg hover:border-[#3f3f46] hover:text-white transition-colors cursor-pointer group"
+          style={{
+            backgroundColor: '#09090b',
+            color: '#e4e4e7',
+            border: '1px solid #27272a',
+            boxShadow: '0 10px 25px rgba(0, 0, 0, 0.6)',
+          }}
           title="Expand ScrollCraft Telemetry HUD"
         >
           <span
             ref={dotRef}
-            className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(34,197,94,0.6)] group-hover:scale-110 transition-transform"
+            className="w-1.5 h-1.5 rounded-full bg-[#d9fe00] group-hover:scale-110 transition-transform"
+            style={{ backgroundColor: '#d9fe00' }}
           />
           <div className="flex items-baseline gap-1">
-            <span ref={fpsRef} className="font-bold text-white text-xs">
+            <span ref={fpsRef} className="font-bold text-white text-xs" style={{ color: '#ffffff' }}>
               60
             </span>
-            <span className="text-[10px] text-zinc-500 uppercase">FPS</span>
+            <span className="text-[10px] text-zinc-500 uppercase" style={{ color: '#71717a' }}>FPS</span>
           </div>
-          <span className="text-zinc-700 select-none">•</span>
-          <span className="text-[9px] uppercase tracking-wider text-violet-400/90 font-medium">
+          <span className="text-zinc-700 select-none" style={{ color: '#3f3f46' }}>•</span>
+          <span className="text-[9px] uppercase tracking-wider text-[#d9fe00] font-semibold" style={{ color: '#d9fe00' }}>
             {tier}
           </span>
         </button>
       ) : (
-        <div className="w-[310px] rounded-2xl bg-[#08080b]/95 text-zinc-300 border border-zinc-800/90 shadow-2xl backdrop-blur-xl overflow-hidden">
+        <div
+          className="w-[310px] rounded-2xl bg-[#09090b] text-zinc-200 border border-[#27272a] shadow-2xl overflow-hidden"
+          style={{
+            width: '310px',
+            backgroundColor: '#09090b',
+            color: '#e4e4e7',
+            border: '1px solid #27272a',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.75)',
+          }}
+        >
           {/* Header */}
-          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-zinc-800/80 bg-zinc-900/30">
+          <div
+            className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#27272a] bg-[#0c0c0f]"
+            style={{
+              backgroundColor: '#0c0c0f',
+              borderBottom: '1px solid #27272a',
+            }}
+          >
             <div className="flex items-center gap-2">
               <span
                 ref={dotRef}
-                className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(34,197,94,0.6)]"
+                className="w-2 h-2 rounded-full bg-[#d9fe00]"
+                style={{ backgroundColor: '#d9fe00' }}
               />
-              <span className="font-sans font-bold text-xs text-white tracking-wider">
+              <span className="font-sans font-bold text-xs text-white tracking-wider" style={{ color: '#ffffff' }}>
                 SCROLLCRAFT
               </span>
-              <span className="text-[9px] px-1.5 py-0.5 rounded uppercase font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800">
+              <span
+                className="text-[9px] px-1.5 py-0.5 rounded uppercase font-semibold bg-[#18181b] text-zinc-400 border border-[#27272a]"
+                style={{
+                  backgroundColor: '#18181b',
+                  color: '#a1a1aa',
+                  border: '1px solid #27272a',
+                }}
+              >
                 {studioActive ? 'STUDIO' : 'HUD'}
               </span>
             </div>
@@ -292,6 +322,11 @@ export function ScrollInspector({
                     ? 'bg-violet-950/60 text-violet-300 border-violet-700'
                     : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'
                 }`}
+                style={{
+                  backgroundColor: studioActive ? 'rgba(46, 16, 101, 0.8)' : '#18181b',
+                  color: studioActive ? '#c4b5fd' : '#a1a1aa',
+                  border: `1px solid ${studioActive ? '#6d28d9' : '#27272a'}`,
+                }}
                 title="Toggle Studio Mode"
               >
                 Studio
@@ -305,6 +340,23 @@ export function ScrollInspector({
                     ? 'bg-amber-950/50 text-amber-300 border-amber-800/40'
                     : 'bg-emerald-950/50 text-emerald-300 border-emerald-800/40'
                 }`}
+                style={{
+                  backgroundColor:
+                    tier === 'high'
+                      ? 'rgba(46, 16, 101, 0.6)'
+                      : tier === 'low'
+                      ? 'rgba(69, 26, 3, 0.6)'
+                      : 'rgba(2, 44, 34, 0.6)',
+                  color:
+                    tier === 'high' ? '#c4b5fd' : tier === 'low' ? '#fcd34d' : '#6ee7b7',
+                  border: `1px solid ${
+                    tier === 'high'
+                      ? 'rgba(91, 33, 182, 0.5)'
+                      : tier === 'low'
+                      ? 'rgba(146, 64, 14, 0.5)'
+                      : 'rgba(6, 95, 70, 0.5)'
+                  }`,
+                }}
               >
                 {tier}
               </span>
@@ -316,6 +368,7 @@ export function ScrollInspector({
                   setCollapsed(true);
                 }}
                 className="w-5 h-5 rounded flex items-center justify-center text-zinc-500 hover:text-white hover:bg-zinc-800 transition-colors ml-1 cursor-pointer"
+                style={{ color: '#71717a' }}
                 title="Minimize Inspector"
               >
                 ✕
@@ -324,32 +377,50 @@ export function ScrollInspector({
           </div>
 
           {/* Core Telemetry Panel */}
-          <div className="p-3 border-b border-zinc-800/80 bg-zinc-950/40 space-y-2.5">
+          <div
+            className="p-3 border-b border-zinc-800/80 bg-zinc-950/40 space-y-2.5"
+            style={{
+              backgroundColor: '#09090b',
+              borderBottom: '1px solid #27272a',
+            }}
+          >
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
-                <span className="text-[9px] text-zinc-500 uppercase tracking-wider">Engine Performance</span>
+                <span className="text-[9px] text-zinc-500 uppercase tracking-wider" style={{ color: '#71717a' }}>
+                  Engine Performance
+                </span>
                 <div className="flex items-baseline gap-1.5 mt-0.5">
-                  <span ref={fpsRef} className="font-bold text-white text-[17px] tracking-tight">
+                  <span ref={fpsRef} className="font-bold text-white text-[17px] tracking-tight" style={{ color: '#ffffff' }}>
                     60
                   </span>
-                  <span className="text-[10px] text-zinc-400 font-medium">FPS</span>
-                  <span className="text-zinc-600 select-none">•</span>
-                  <span ref={msRef} className="text-[11px] text-zinc-400">
+                  <span className="text-[10px] text-zinc-400 font-medium" style={{ color: '#a1a1aa' }}>FPS</span>
+                  <span className="text-zinc-600 select-none" style={{ color: '#52525b' }}>•</span>
+                  <span ref={msRef} className="text-[11px] text-zinc-400" style={{ color: '#a1a1aa' }}>
                     16.7ms
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 text-emerald-400 font-bold font-mono bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div
+                className="flex items-center gap-1 text-emerald-400 font-bold font-mono bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px]"
+                style={{
+                  backgroundColor: 'rgba(2, 44, 34, 0.7)',
+                  color: '#34d399',
+                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ backgroundColor: '#34d399' }} />
                 <span>0 Re-renders</span>
               </div>
             </div>
 
             {/* Frame Health Status */}
-            <div className="flex items-center justify-between pt-2 border-t border-zinc-900 text-[10px]">
-              <span className="text-zinc-500">Frame Health:</span>
-              <span ref={droppedFramesRef} className="font-bold font-mono text-emerald-400">
+            <div
+              className="flex items-center justify-between pt-2 border-t border-zinc-900 text-[10px]"
+              style={{ borderTop: '1px solid #18181b' }}
+            >
+              <span className="text-zinc-500" style={{ color: '#71717a' }}>Frame Health:</span>
+              <span ref={droppedFramesRef} className="font-bold font-mono text-emerald-400" style={{ color: '#34d399' }}>
                 100% Smooth (0 drops)
               </span>
             </div>
@@ -357,27 +428,41 @@ export function ScrollInspector({
 
           {/* Studio Mode Panel */}
           {studioActive && (
-            <div className="p-3 border-b border-zinc-800/80 bg-violet-950/10 space-y-2">
+            <div
+              className="p-3 border-b border-zinc-800/80 bg-violet-950/10 space-y-2"
+              style={{
+                backgroundColor: 'rgba(46, 16, 101, 0.25)',
+                borderBottom: '1px solid #27272a',
+              }}
+            >
               <div className="flex items-center justify-between text-[10px]">
-                <span className="text-zinc-400 uppercase font-semibold text-[9px] tracking-wider">
+                <span className="text-zinc-400 uppercase font-semibold text-[9px] tracking-wider" style={{ color: '#a1a1aa' }}>
                   Live Studio Tools
                 </span>
                 <button
                   type="button"
                   onClick={copyReactProps}
                   className="px-2 py-0.5 rounded bg-violet-900/60 text-violet-200 hover:bg-violet-800 transition-colors border border-violet-700/60 cursor-pointer text-[9px]"
+                  style={{
+                    backgroundColor: 'rgba(76, 29, 149, 0.7)',
+                    color: '#ddd6fe',
+                    border: '1px solid rgba(109, 40, 217, 0.6)',
+                  }}
                 >
                   {copied ? '✓ Copied Props!' : 'Copy React Props'}
                 </button>
               </div>
-              <div className="text-[9px] text-zinc-500 leading-normal">
+              <div className="text-[9px] text-zinc-500 leading-normal" style={{ color: '#71717a' }}>
                 Direct DOM compositing active. Triggers monitor viewport entry without React VDOM churn.
               </div>
             </div>
           )}
 
           {/* Control Bar: Markers Toggle & Triggers Drawer */}
-          <div className="px-3.5 py-2 flex items-center justify-between bg-zinc-900/20">
+          <div
+            className="px-3.5 py-2 flex items-center justify-between bg-zinc-900/20"
+            style={{ backgroundColor: '#111114' }}
+          >
             {triggers.length > 0 ? (
               <button
                 type="button"
@@ -387,21 +472,32 @@ export function ScrollInspector({
                     ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/40'
                     : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:bg-zinc-800 hover:text-zinc-200'
                 }`}
+                style={{
+                  backgroundColor: markersActive ? 'rgba(2, 44, 34, 0.7)' : '#18181b',
+                  color: markersActive ? '#6ee7b7' : '#a1a1aa',
+                  border: `1px solid ${markersActive ? 'rgba(16, 185, 129, 0.4)' : '#27272a'}`,
+                }}
                 title="Toggle GSAP-style visual trigger boundaries"
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     markersActive ? 'bg-emerald-400' : 'bg-zinc-600'
                   }`}
+                  style={{ backgroundColor: markersActive ? '#34d399' : '#52525b' }}
                 />
                 Markers: {markersActive ? 'ON' : 'OFF'}
               </button>
             ) : (
               <div
                 className="flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-mono text-zinc-500 bg-zinc-900/40 border border-zinc-800/40 select-none cursor-default"
+                style={{
+                  backgroundColor: '#18181b',
+                  color: '#71717a',
+                  border: '1px solid #27272a',
+                }}
                 title="No spatial triggers registered on this page"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-zinc-700" />
+                <span className="w-1.5 h-1.5 rounded-full bg-zinc-700" style={{ backgroundColor: '#3f3f46' }} />
                 <span>Markers: 0 triggers</span>
               </div>
             )}
@@ -410,6 +506,7 @@ export function ScrollInspector({
               type="button"
               onClick={() => setShowTriggers(!showTriggers)}
               className="text-[10px] text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1"
+              style={{ color: '#a1a1aa' }}
             >
               <span>Triggers ({triggers.length})</span>
               <span className="text-[8px]">{showTriggers ? '▲' : '▼'}</span>
@@ -418,9 +515,15 @@ export function ScrollInspector({
 
           {/* Triggers Drawer */}
           {showTriggers && (
-            <div className="max-h-48 overflow-y-auto p-2 border-t border-zinc-800/80 bg-black/60 space-y-1.5">
+            <div
+              className="max-h-48 overflow-y-auto p-2 border-t border-zinc-800/80 bg-black/60 space-y-1.5"
+              style={{
+                backgroundColor: '#050507',
+                borderTop: '1px solid #27272a',
+              }}
+            >
               {triggers.length === 0 ? (
-                <div className="text-zinc-500 text-center py-2 text-[10px]">
+                <div className="text-zinc-500 text-center py-2 text-[10px]" style={{ color: '#71717a' }}>
                   No active triggers registered.
                 </div>
               ) : (
@@ -428,30 +531,44 @@ export function ScrollInspector({
                   <div
                     key={t.id}
                     className="p-2 rounded-xl bg-zinc-900/60 border border-zinc-800/80 flex flex-col gap-1 text-[10px]"
+                    style={{
+                      backgroundColor: '#18181b',
+                      border: '1px solid #27272a',
+                    }}
                   >
-                    <div className="flex items-center justify-between text-zinc-300">
-                      <span className="font-semibold text-zinc-200 truncate max-w-[140px]">
+                    <div className="flex items-center justify-between text-zinc-300" style={{ color: '#d4d4d8' }}>
+                      <span className="font-semibold text-zinc-200 truncate max-w-[140px]" style={{ color: '#e4e4e7' }}>
                         {t.id}
                       </span>
-                      <span className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700/60">
+                      <span
+                        className="text-[9px] uppercase px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700/60"
+                        style={{
+                          backgroundColor: '#27272a',
+                          color: '#a1a1aa',
+                          border: '1px solid #3f3f46',
+                        }}
+                      >
                         {t.type}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-zinc-500 text-[9px]">
+                    <div className="flex items-center justify-between text-zinc-500 text-[9px]" style={{ color: '#71717a' }}>
                       <span>start: {Math.round(t.startY)}px</span>
                       <span>end: {Math.round(t.endY)}px</span>
                     </div>
 
                     {/* Progress track */}
-                    <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-0.5">
+                    <div
+                      className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-0.5"
+                      style={{ backgroundColor: '#27272a' }}
+                    >
                       <div
                         ref={(el) => {
                           if (el) triggerBarsRef.current.set(t.id, el);
                           else triggerBarsRef.current.delete(t.id);
                         }}
                         className="h-full bg-violet-500"
-                        style={{ width: `${(t.progress * 100).toFixed(0)}%` }}
+                        style={{ width: `${(t.progress * 100).toFixed(0)}%`, backgroundColor: '#8b5cf6' }}
                       />
                     </div>
                   </div>

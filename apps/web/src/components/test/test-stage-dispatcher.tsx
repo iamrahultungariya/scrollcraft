@@ -99,29 +99,6 @@ export const TestStageDispatcher: React.FC<StageDispatcherProps> = ({ slug, knob
     case 'use-scroll-craft':
       return <EngineMetricsDemoStage knobs={knobs} />;
 
-    case 'robust':
-      return (
-        <div className="py-16 text-center space-y-6">
-          <div className="max-w-md mx-auto p-6 sm:p-8 border border-line-soft bg-bg/50 space-y-4 font-mono text-left">
-            <span className="text-xs text-accent font-bold uppercase tracking-wider block">
-              [STRESS LAB] ADVERSARIAL HARDENING BENCHMARK
-            </span>
-            <h4 className="text-xl sm:text-2xl font-black uppercase text-fg font-display">
-              Fullscreen Stress Laboratory
-            </h4>
-            <p className="text-xs text-muted font-body leading-relaxed">
-              Explore the dedicated in-browser stress testing laboratory verifying mathematical fuzzing (500+ vectors), 50ms chaos loops, and 200-solver memory soak.
-            </p>
-            <a
-              href="/test/robust"
-              className="h-9 px-4 border border-line bg-accent text-black font-mono font-bold text-xs uppercase hover:opacity-90 transition-opacity inline-flex items-center gap-2"
-            >
-              <span>Launch Robustness Lab &rarr;</span>
-            </a>
-          </div>
-        </div>
-      );
-
     default:
       return (
         <div className="py-24 text-center text-zinc-500 font-mono text-sm">

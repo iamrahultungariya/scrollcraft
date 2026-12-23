@@ -1,6 +1,6 @@
 {
   "name": "@scrollcraft/react",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "React & Next.js-native scroll toolkit with zero-rerender state, asChild Slot composition, and Lenis normalization",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -95,6 +95,16 @@
       "types": "./dist/components/skew-gallery.d.ts",
       "import": "./dist/components/skew-gallery.js",
       "default": "./dist/components/skew-gallery.js"
+    },
+    "./hooks": {
+      "types": "./dist/hooks/index.d.ts",
+      "import": "./dist/hooks/index.js",
+      "default": "./dist/hooks/index.js"
+    },
+    "./motion": {
+      "types": "./dist/motion/motion.d.ts",
+      "import": "./dist/motion/motion.js",
+      "default": "./dist/motion/motion.js"
     }
   },
   "scripts": {

@@ -1,65 +1,56 @@
 /**
  * Lightweight Zero-Allocation Observable ScrollValue
- * Serves as the primitive motion value stream for 120 FPS updates without React re-renders.
+ * Backed by the v0.3.0 reactive Signal graph for glitch-free derived motion values.
  * Strictly under 650 LOC.
  */
 
 import { IScrollValue } from './types';
+import { SignalImpl, type ReadonlySignal, type SignalOptions } from './signals/signal';
+import { derive } from './signals/computed';
 
-export class ScrollValue<T = number> implements IScrollValue<T> {
-  private value: T;
-  private subscribers: ((value: T) => void)[] = [];
-  private isDestroyed: boolean = false;
+export class ScrollValue<T = number> implements IScrollValue<T>, ReadonlySignal<T> {
+  private readonly inner: SignalImpl<T>;
 
-  constructor(initialValue: T) {
-    this.value = initialValue;
+  constructor(initialValue: T, options?: SignalOptions<T>) {
+    this.inner = new SignalImpl<T>(initialValue, options);
+  }
+
+  public get version(): number {
+    return this.inner.version;
   }
 
   public get(): T {
-    return this.value;
+    return this.inner.get();
+  }
+
+  public peek(): T {
+    return this.inner.peek();
   }
 
   public set(nextValue: T): void {
-    if (this.isDestroyed || this.value === nextValue) return;
-    this.value = nextValue;
-    this.notify();
+    this.inner.set(nextValue);
+  }
+
+  public update(updater: (prev: T) => T): void {
+    this.inner.update(updater);
+  }
+
+  public derive<R>(transform: (value: T) => R, options?: SignalOptions<R>): ReadonlySignal<R> {
+    return derive(this.inner, transform, options);
   }
 
   public subscribe(callback: (value: T) => void): () => void {
-    if (this.isDestroyed) return () => {};
-    this.subscribers = [...this.subscribers, callback];
-    // Immediately emit current value on subscription
-    try {
-      callback(this.value);
-    } catch (err) {
-      if (typeof console !== 'undefined') {
-        console.error('[ScrollCraft] Error in initial ScrollValue subscriber callback:', err);
-      }
-    }
-    return () => {
-      this.subscribers = this.subscribers.filter((s) => s !== callback);
-    };
+    return this.inner.subscribe(callback);
   }
 
   public destroy(): void {
-    this.isDestroyed = true;
-    this.subscribers = [];
-  }
-
-  private notify(): void {
-    const subs = this.subscribers;
-    for (let i = 0; i < subs.length; i++) {
-      try {
-        subs[i](this.value);
-      } catch (err) {
-        if (typeof console !== 'undefined') {
-          console.error('[ScrollCraft] Error in ScrollValue subscriber:', err);
-        }
-      }
-    }
+    this.inner.destroy();
   }
 }
 
-export function createScrollValue<T = number>(initialValue: T): ScrollValue<T> {
-  return new ScrollValue<T>(initialValue);
+export function createScrollValue<T = number>(
+  initialValue: T,
+  options?: SignalOptions<T>
+): ScrollValue<T> {
+  return new ScrollValue<T>(initialValue, options);
 }

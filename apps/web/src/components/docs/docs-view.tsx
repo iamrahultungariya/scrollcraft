@@ -451,7 +451,7 @@ export function DocsView() {
             <div className="w-full bg-white/[0.02] border border-line-soft p-2.5 text-xs text-fg font-mono flex items-center justify-between">
               <span className="font-bold text-fg">@scrollcraft/react</span>
               <span className="text-[10px] px-1.5 py-0.2 font-bold uppercase tracking-wider bg-accent text-black font-mono">
-                v0.2.0 Beta
+                v0.5.0
               </span>
             </div>
             <p className="text-[11px] text-muted/70 leading-tight px-1 font-mono">

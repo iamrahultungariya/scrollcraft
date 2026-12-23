@@ -11,21 +11,21 @@ interface DocArchitectureProps {
 const ARCHITECTURE_PARADIGMS = [
   {
     feature: 'Execution Pipeline',
-    scrollcraft: 'Compositor Thread Native + 3-Phase Microtask Fallback',
+    scrollcraft: 'Signals DAG + 6-Phase Demand-Driven Scheduler',
     virtual: 'Window wheel hijacking & synthetic transform styles',
     stateDriven: 'React requestAnimationFrame state diffing',
     pureCss: 'Pure CSS animation-timeline: view()',
   },
   {
     feature: 'DOM Hierarchy Impact',
-    scrollcraft: 'Headless asChild (Zero dummy wrapper divs injected)',
+    scrollcraft: 'Motion.div + asChild Slot (0 extra wrappers)',
     virtual: 'Injected wrapper divs & synthetic spacers',
     stateDriven: 'Requires wrapper motion.div nodes',
     pureCss: 'Native styles on existing element',
   },
   {
     feature: 'React Re-render Cost',
-    scrollcraft: '0 Re-renders (Direct ref GPU mutations)',
+    scrollcraft: '0 React commits (DirtyDomRenderer bitmask writes)',
     virtual: '0 to 60 re-renders per second',
     stateDriven: '60 to 120 re-renders per second (CPU heavy)',
     pureCss: '0 Re-renders (Executed outside JS)',
@@ -72,56 +72,53 @@ export const DocArchitecture: React.FC<DocArchitectureProps> = ({
             <span>[ENGINE / PIPELINE]</span>
           </div>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-fg font-display leading-[0.92]">
-            3-Phase Ticker Pipeline
+            6-Phase Demand-Driven Scheduler
           </h1>
           <p className="text-base text-fg/90 font-body leading-relaxed max-w-3xl">
-            How ScrollCraft completely eliminates layout thrashing, avoids forced synchronous reflows, and locks in buttery smooth frame consistency across high-refresh displays.
+            ScrollCraft v0.5.0 upgrades the legacy ticker into a 6-phase demand-driven scheduler backed by a glitch-free signal graph, property-level dirty DOM bitmasks, fixed-timestep springs, and selective SoA ECS batching.
           </p>
         </header>
 
         <section id="ticker-execution" className="flex flex-col gap-4">
           <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-fg font-display">
-            The Zero-Allocation Microtask Loop
+            INPUT → MEASURE → SIMULATE → DERIVE → COMMIT → SLEEP
           </h2>
           <p className="text-sm text-fg/80 font-body leading-relaxed">
-            In standard JavaScript animation libraries, reading layout properties (like <code className="font-mono text-xs text-accent bg-bg border border-line-soft px-1.5 py-0.5">getBoundingClientRect()</code>) in the middle of writing styles (<code className="font-mono text-xs text-accent bg-bg border border-line-soft px-1.5 py-0.5">el.style.transform = ...</code>) forces the browser to halt execution and recalculate page layout synchronously.
-          </p>
-          <p className="text-sm text-fg/80 font-body leading-relaxed">
-            ScrollCraft operates a persistent 3-phase Ticker executed via <code className="font-mono text-xs text-accent bg-bg border border-line-soft px-1.5 py-0.5">requestAnimationFrame</code>:
+            Every active frame executes in strict phase order so layout reads never interleave with DOM writes. When no active tasks or unsettled springs remain, <code className="font-mono text-xs text-accent bg-bg border border-line-soft px-1.5 py-0.5">FrameScheduler</code> cancels <code className="font-mono text-xs text-accent bg-bg border border-line-soft px-1.5 py-0.5">requestAnimationFrame</code> automatically.
           </p>
 
           <div className="space-y-3 text-xs font-mono">
             <div className="border-2 border-line bg-bg shadow-rest">
               <div className="border-b-2 border-line bg-line-soft/30 px-3.5 py-1.5 font-mono text-[11px] font-bold text-accent uppercase tracking-wider">
-                [01] PHASE 1: MEASURE
+                [01] INPUT &amp; [02] MEASURE
               </div>
               <div className="p-4 text-fg/90 font-body text-xs leading-relaxed">
-                Reads window scroll, cached client rectangles, and screen dimensions. Absolutely zero DOM style writes permitted.
+                Captures wheel/touch/scroll reads and drains coalesced one-shot <code className="font-mono text-[11px] text-accent font-bold">scheduleMeasure()</code> layout queries with zero DOM writes.
               </div>
             </div>
 
             <div className="border-2 border-line bg-bg shadow-rest">
               <div className="border-b-2 border-line bg-line-soft/30 px-3.5 py-1.5 font-mono text-[11px] font-bold text-fg uppercase tracking-wider">
-                [02] PHASE 2: UPDATE
+                [03] SIMULATE &amp; [04] DERIVE
               </div>
               <div className="p-4 text-fg/90 font-body text-xs leading-relaxed">
-                Subpixel lerp math, spring physics, and kinetic damping computed purely in V8 memory without accessing any DOM properties.
+                Advances <code className="font-mono text-[11px] text-accent font-bold">FixedStepSpring</code> (<code className="font-mono text-[11px]">1/120s</code> substeps, max 4) and evaluates the push-pull signal DAG in pure memory across 6 physics presets (<code className="font-mono text-[11px]">precise</code>, <code className="font-mono text-[11px]">smooth</code>, <code className="font-mono text-[11px]">cinematic</code>, <code className="font-mono text-[11px]">snappy</code>, <code className="font-mono text-[11px]">elastic</code>, <code className="font-mono text-[11px]">inertial</code>).
               </div>
             </div>
 
             <div className="border-2 border-line bg-bg shadow-rest">
               <div className="border-b-2 border-line bg-line-soft/30 px-3.5 py-1.5 font-mono text-[11px] font-bold text-fg uppercase tracking-wider">
-                [03] PHASE 3: RENDER
+                [05] COMMIT &amp; [06] SLEEP
               </div>
               <div className="p-4 text-fg/90 font-body text-xs leading-relaxed">
-                Batched GPU flush. Applies <code className="font-mono text-[11px] text-accent font-bold">translate3d</code> and <code className="font-mono text-[11px] text-accent font-bold">opacity</code> styles directly to registered element refs.
+                Flushes only changed properties via <code className="font-mono text-[11px] text-accent font-bold">DirtyDomRenderer</code> bitmasks (<code className="font-mono text-[11px]">DIRTY_POSITION | DIRTY_SCALE | DIRTY_ROTATION | DIRTY_OPACITY</code>), then stops RAF immediately when idle.
               </div>
             </div>
           </div>
         </section>
 
-        <DocsCallout type="tip" title="Result: Zero Dropped Frames">
-          By isolating reads and writes into strict micro-phases, browser engines never experience forced reflows, maintaining smooth rendering performance on high-refresh ProMotion and OLED displays.
+        <DocsCallout type="tip" title="Selective SoA ECS &amp; Plugins">
+          For large parallax scenes (10–1,000+ entities), <code className="font-mono text-[11px]">@scrollcraft/core/ecs</code> stores transforms in contiguous <code className="font-mono text-[11px]">Float32Array</code> buffers with <code className="font-mono text-[11px]">Math.fround()</code> equality gating. Extend runtime behavior cleanly using <code className="font-mono text-[11px]">PluginRegistry</code>.
         </DocsCallout>
       </div>
     );

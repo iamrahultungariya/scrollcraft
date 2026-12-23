@@ -20,6 +20,8 @@ import React, {
 import {
   InertiaEngine,
   InertiaConfig,
+  ScrollCraftRuntime,
+  createRuntime,
   ScrollMetrics,
   tierStore,
   PerformanceTier,
@@ -55,6 +57,7 @@ const defaultMetrics: ScrollMetrics = {
 
 const ScrollContext = /* @__PURE__ */ createContext<ScrollContextValue>({
   engine: null,
+  runtime: null,
   scrollTo: () => {},
   resize: () => {},
   isReady: false,
@@ -84,6 +87,7 @@ export const ScrollProvider: React.FC<ScrollProviderProps> = ({
     respectReducedMotion ? motionStore.isReduced() : false
   );
   const engineRef = useRef<InertiaEngine | null>(null);
+  const runtimeRef = useRef<ScrollCraftRuntime | null>(null);
 
   const getCombinedConfig = (): InertiaConfig => {
     const base = typeof smooth === 'object' ? smooth : {};
@@ -105,7 +109,10 @@ export const ScrollProvider: React.FC<ScrollProviderProps> = ({
   const smoothPropRef = useRef(smooth);
   smoothPropRef.current = smooth;
 
-  // Initialize engine once without causing re-renders
+  // Initialize runtime & engine once without causing re-renders
+  if (!runtimeRef.current && typeof window !== 'undefined') {
+    runtimeRef.current = createRuntime();
+  }
   if (!engineRef.current && typeof window !== 'undefined') {
     engineRef.current = new InertiaEngine(getCombinedConfig());
   }
@@ -127,16 +134,20 @@ export const ScrollProvider: React.FC<ScrollProviderProps> = ({
     });
 
     const activeSmooth = smoothPropRef.current;
-    // Safely re-instantiate engine if cleared by React StrictMode cleanup pass
+    // Safely re-instantiate runtime/engine if cleared by React StrictMode cleanup pass
+    if (!runtimeRef.current || runtimeRef.current.isDestroyed()) {
+      runtimeRef.current = createRuntime();
+    }
     if (!engineRef.current) {
       engineRef.current = new InertiaEngine(getCombinedConfig());
     }
 
+    const runtime = runtimeRef.current;
     const engine = engineRef.current;
+    let disconnectRuntime: (() => void) | null = null;
     if (engine) {
-      if (activeSmooth && !isMotionReduced) {
-        engine.init();
-      }
+      engine.init({ nativeOnly: !activeSmooth || isMotionReduced });
+      disconnectRuntime = engine.connectRuntime(runtime);
       setIsReady(true);
     }
 
@@ -260,8 +271,11 @@ export const ScrollProvider: React.FC<ScrollProviderProps> = ({
         if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
         unobserveBodyResize?.();
       }
+      disconnectRuntime?.();
       engine?.destroy();
       engineRef.current = null;
+      runtime?.destroy();
+      runtimeRef.current = null;
     };
   }, [smoothConfigKey, autoResetOnRouteChange, autoRecalc, respectReducedMotion, motionOverride, restoreScroll]);
 
@@ -299,6 +313,7 @@ export const ScrollProvider: React.FC<ScrollProviderProps> = ({
   const contextValue = useMemo<ScrollContextValue>(
     () => ({
       engine: engineRef.current,
+      runtime: runtimeRef.current,
       scrollTo,
       resize,
       isReady,
@@ -329,6 +344,7 @@ export const ScrollProvider: React.FC<ScrollProviderProps> = ({
 };
 
 export const ScrollCraftProvider = ScrollProvider;
+export const ScrollCraft = ScrollProvider;
 
 export const useScrollCraft = (): ScrollContextValue => {
   return useContext(ScrollContext);

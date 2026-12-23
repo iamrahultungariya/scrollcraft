@@ -22,7 +22,7 @@ interface DocPrimitivesProps {
 interface PrimitiveReference {
   name: string;
   tag: string;
-  status: 'Beta' | 'Alpha' | 'v0.2.0 (Coming Soon)';
+  status: 'Beta' | 'Alpha' | 'Coming Soon';
   code: string;
   whatItDoes: string;
   capabilities: { prop: string; type: string; desc: string; defaultValue?: string }[];
@@ -91,8 +91,8 @@ export function FeatureCards() {
       {/* Card 2: 120ms staggered entrance delay */}
       <Reveal direction="up" distance={28} duration={0.6} delay={0.12}>
         <div className="p-6 rounded-xl bg-zinc-900 border border-zinc-800">
-          <h3 className="text-lg font-bold text-white">3-Phase Microtask Loop</h3>
-          <p className="text-sm text-zinc-400 mt-2">Strictly separated measure, update, render phases.</p>
+          <h3 className="text-lg font-bold text-white">6-Phase Scheduler</h3>
+          <p className="text-sm text-zinc-400 mt-2">INPUT → MEASURE → SIMULATE → DERIVE → COMMIT → SLEEP.</p>
         </div>
       </Reveal>
     </div>
@@ -594,8 +594,8 @@ export const DocPrimitives: React.FC<DocPrimitivesProps> = ({ primitiveId }) => 
         </div>
         <span className="text-xs text-muted font-body">
           {isComingSoon
-            ? 'Scheduled for ScrollCraft v0.3.0 • Zero-rerender DOM pipeline'
-            : 'Production hardened • Direct GPU compositor writes'}
+            ? 'Planned roadmap item • Zero-rerender DOM pipeline'
+            : 'v0.5.0 ready • Direct GPU compositor writes'}
         </span>
       </div>
     </div>

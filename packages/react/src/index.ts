@@ -44,3 +44,11 @@ export * from './hooks/useTicker';
 export * from './hooks/useRenderTracker';
 export * from './hooks/useScrollRestoration';
 export * from './hooks/useTextReveal';
+
+// v0.5.0-beta Signal-first DX, Bindings & Motion
+export * from './bindings/bindings';
+export * from './hooks/useSignalValue';
+export * from './hooks/useScroll';
+export * from './hooks/useTransform';
+export * from './hooks/useSpring';
+export * from './motion/motion';

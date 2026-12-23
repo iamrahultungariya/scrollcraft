@@ -10,7 +10,7 @@ const NAV_COLS = [
     links: [
       { href: '/docs', label: 'Documentation' },
       { href: '/showcase', label: 'Showcase' },
-      { href: '/test', label: 'Test Lab (25 Demos)' },
+      { href: '/test', label: 'Test Lab (26 Demos)' },
     ],
   },
   {
@@ -24,7 +24,7 @@ const NAV_COLS = [
   {
     heading: 'Engine Specs',
     links: [
-      { href: '/docs#architecture', label: '3-Phase Microtask Loop' },
+      { href: '/docs#architecture', label: '6-Phase Scheduler' },
       { href: '/docs#hooks', label: 'Reactive Hooks' },
       { href: 'https://github.com/ScrollCraft/scrollcraft/blob/main/LICENSE', label: 'MIT License', external: true },
     ],
@@ -98,8 +98,8 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="py-6 flex flex-col sm:flex-row justify-between items-center gap-4 font-mono text-[0.62rem] uppercase tracking-widest text-paper/40">
-          <span>&copy; {new Date().getFullYear()} ScrollCraft. Built for the frame budget.</span>
-          <span>Zero VDOM diffs &bull; Pure compositor motion</span>
+          <span>&copy; {new Date().getFullYear()} ScrollCraft v0.5.0. Built for the frame budget.</span>
+          <span>Signals DAG &bull; Dirty DOM &bull; 0 VDOM diffs</span>
         </div>
 
       </div>

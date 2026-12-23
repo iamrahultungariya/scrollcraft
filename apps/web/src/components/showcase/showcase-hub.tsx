@@ -41,21 +41,21 @@ const VERIFIED_BUILDS: VerifiedBuild[] = [
     badge: 'INTERACTIVE LAB',
     title: 'ScrollCraft Interactive Test Laboratory',
     description:
-      'The official test harness dogfooding all 25+ primitives and reactive hooks in production. Features live telemetry, subpixel scroll tracking, and frame performance verification.',
-    primitives: ['<Parallax />', '<Pin />', '<Reveal />', '<VelocityMarquee />', '<StackedCards />'],
+      'The official test harness dogfooding all 26 ScrollCraft v0.5.0 primitives, components, and reactive hooks in production with live telemetry and frame performance verification.',
+    primitives: ['<Motion.div />', '<Parallax />', '<Pin />', '<Reveal />', '<VelocityMarquee />'],
     href: '/test',
-    metrics: '25 Active Demos • 0 VDOM Re-renders',
+    metrics: '26 Active Demos • 0 VDOM Re-renders',
   },
   {
-    id: 'stress-studio',
-    tag: 'BENCHMARK // 02',
-    badge: 'STRESS LAB',
-    title: 'Zero-Re-Render Compositor Benchmarks',
+    id: 'signal-engine',
+    tag: 'ARCHITECTURE // 02',
+    badge: 'v0.5.0 CORE',
+    title: 'Signal-Driven 6-Phase Scheduler',
     description:
-      'Hardware matrix benchmarking environment comparing traditional React state scroll updates against ScrollCraft direct ref mutations under heavy multi-node concurrency.',
-    primitives: ['<ScrollTransform />', '<ScrollDraw />', 'useTicker()'],
-    href: '/test/robust',
-    metrics: '100+ Concurrent Nodes • 120 FPS Composited',
+      'Explore the v0.5.0 architecture: glitch-free push-pull signals DAG, 6-phase demand-driven scheduler, DirtyDomRenderer bitmask writes, 120 Hz fixed-timestep springs, and selective SoA ECS.',
+    primitives: ['useScroll()', 'useTransform()', 'useSpring()', 'useSignalValue()'],
+    href: '/docs#three-phase-ticker',
+    metrics: '6 Phases • Auto-Sleep RAF • <5 KB Core',
   },
   {
     id: 'docs-portal',
@@ -66,7 +66,7 @@ const VERIFIED_BUILDS: VerifiedBuild[] = [
       'Developer documentation built with zero layout shifts, continuous reading-progress rail, interactive package manager tabs, and polymorphic Next.js App Router slot composition.',
     primitives: ['<ScrollProgress />', '<Reveal />', 'useScrollProgress()'],
     href: '/docs',
-    metrics: 'Full TypeScript API • <5KB Brotli',
+    metrics: 'Full TypeScript API • <5 KB Brotli',
   },
 ];
 

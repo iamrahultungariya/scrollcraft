@@ -30,8 +30,8 @@ const ARCHITECTURAL_CARDS = [
     icon: <RefreshCw className="size-4 text-lime" />,
     guarantee: 'Zero Forced Layout Thrashing',
     description:
-      'Browsers drop frames when DOM reads (getBoundingClientRect) and writes (style.transform) interleave. ScrollCraft enforces a strict 4-phase game loop separating geometric measurement from compositor flushing.',
-    specs: ['Batched read-before-write pass', 'ResizeObserver pool caching', 'Idle sleep mode during inactivity'],
+      'Browsers drop frames when DOM reads (getBoundingClientRect) and writes (style.transform) interleave. ScrollCraft v0.5.0 enforces a strict 6-phase demand-driven scheduler (INPUT → MEASURE → SIMULATE → DERIVE → COMMIT → SLEEP) separating measurement from dirty DOM commits.',
+    specs: ['Coalesced read-before-write pass', 'Bitmask dirty DOM writes', 'Auto-sleep RAF when idle'],
   },
   {
     serial: 'MOD-04 // SSR_SHIELD',

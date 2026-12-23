@@ -290,13 +290,18 @@ export function HorizontalScrollDemoStage({ knobs }: { knobs: Record<string, any
 }
 
 // ==========================================
-// 10. SCROLL SEQUENCE DEMO (Luxury Chrono Watch Product Reveal)
+// 10. SCROLL SEQUENCE DEMO (Minimal Apple-Style Canvas Reveal)
 // ==========================================
 export function ScrollSequenceDemoStage({ knobs }: { knobs: Record<string, any> }) {
   const speed = knobs.speed ?? 1;
   const maxDpr = knobs.maxDpr ?? 2;
   const fit = (knobs.fit as 'contain' | 'cover') ?? 'contain';
   const FRAME_COUNT = 90;
+
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const frameLabelRef = useRef<HTMLSpanElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { subscribe } = useScrollCraft();
 
   const frames = React.useMemo(
     () =>
@@ -306,8 +311,26 @@ export function ScrollSequenceDemoStage({ knobs }: { knobs: Record<string, any> 
     []
   );
 
+  // Zero-re-render bottom hairline progress & frame counter
+  useEffect(() => {
+    return subscribe(() => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const scrollable = Math.max(1, stage.offsetHeight - window.innerHeight);
+      const raw = Math.min(1, Math.max(0, -rect.top / scrollable));
+      const frame = 1 + Math.round(raw * (FRAME_COUNT - 1));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${raw.toFixed(4)})`;
+      }
+      if (frameLabelRef.current) {
+        frameLabelRef.current.textContent = `FRAME ${String(frame).padStart(3, '0')} / ${FRAME_COUNT}`;
+      }
+    });
+  }, [subscribe]);
+
   return (
-    <div className="relative w-full bg-black">
+    <div ref={stageRef} className="relative w-full bg-[#060607]">
       <ScrollSequence
         key={`${fit}-${speed}-${maxDpr}`}
         frames={frames}
@@ -315,55 +338,33 @@ export function ScrollSequenceDemoStage({ knobs }: { knobs: Record<string, any> 
         maxDpr={maxDpr}
         fit={fit}
         poster="/sequence/chrono-watch/poster.webp"
-        height="400vh"
+        height="320vh"
         className="w-full"
       >
-        {/* Top Hero Overlay */}
-        <div className="pointer-events-none absolute inset-x-0 top-10 sm:top-14 z-20 flex flex-col items-center justify-center text-center px-4">
-          <span className="text-xs uppercase tracking-widest text-muted font-mono font-bold">
-            [CHRONO · AUTOMATIC]
-          </span>
-          <h1 className="mt-2 text-4xl sm:text-6xl font-black uppercase tracking-tight text-fg">
-            Engineered Precision.
-          </h1>
-          <p className="mt-2 max-w-md text-xs sm:text-sm text-muted font-mono">
-            Scroll to explore the 360° internal mechanics, ceramic tachymeter bezel, and high-frequency escapement.
+        {/* Minimal Centered Top Title */}
+        <div className="pointer-events-none absolute inset-x-0 top-10 sm:top-14 z-20 flex flex-col items-center text-center px-6">
+          <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-fg">
+            Chrono Automatic.
+          </h2>
+          <p className="mt-1.5 text-xs sm:text-sm text-muted font-body">
+            Scroll to inspect every frame.
           </p>
         </div>
 
-        {/* Floating Spec Badges Left & Right (Mid-Scroll visual interest) */}
-        <div className="pointer-events-none absolute inset-y-0 left-6 sm:left-12 z-20 hidden md:flex flex-col justify-center gap-4">
-          <div className="p-3.5 border-2 border-line bg-bg shadow-rest max-w-[240px]">
-            <div className="text-[10px] font-mono text-accent uppercase tracking-wider font-black">
-              SAPPHIRE CRYSTAL
-            </div>
-            <div className="text-xs text-muted mt-1 font-mono">
-              Double AR anti-reflective coating with diamond specular sweep
-            </div>
+        {/* Slim Bottom Hairline Progress & Frame Counter */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-8 sm:bottom-10 z-20 mx-auto max-w-sm px-6">
+          <div className="h-px w-full bg-white/15 overflow-hidden">
+            <div
+              ref={progressBarRef}
+              className="h-full w-full bg-accent origin-left"
+              style={{ transform: 'scaleX(0)' }}
+            />
           </div>
-          <div className="p-3.5 border-2 border-line bg-bg shadow-rest max-w-[240px]">
-            <div className="text-[10px] font-mono text-accent uppercase tracking-wider font-black">
-              TITANIUM GRADE 5
-            </div>
-            <div className="text-xs text-muted mt-1 font-mono">
-              Lightweight aerospace case with satin-brushed bevels
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Specs Overlay */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-10 sm:bottom-14 z-20 flex justify-around text-center max-w-4xl mx-auto px-6">
-          <div className="p-3.5 border-2 border-line bg-bg shadow-rest min-w-[120px]">
-            <div className="text-xl sm:text-2xl font-black text-accent font-mono">36,000</div>
-            <div className="text-[10px] sm:text-xs text-muted font-mono mt-0.5 font-bold uppercase">VPH BEAT RATE</div>
-          </div>
-          <div className="p-3.5 border-2 border-line bg-bg shadow-rest min-w-[120px]">
-            <div className="text-xl sm:text-2xl font-black text-accent font-mono">68 HRS</div>
-            <div className="text-[10px] sm:text-xs text-muted font-mono mt-0.5 font-bold uppercase">POWER RESERVE</div>
-          </div>
-          <div className="p-3.5 border-2 border-line bg-bg shadow-rest min-w-[120px]">
-            <div className="text-xl sm:text-2xl font-black text-accent font-mono">300 M</div>
-            <div className="text-[10px] sm:text-xs text-muted font-mono mt-0.5 font-bold uppercase">WATER RESIST</div>
+          <div className="mt-2.5 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
+            <span ref={frameLabelRef} className="text-fg/85">
+              FRAME 001 / {FRAME_COUNT}
+            </span>
+            <span>ScrollSequence</span>
           </div>
         </div>
       </ScrollSequence>

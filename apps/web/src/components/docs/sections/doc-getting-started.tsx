@@ -32,10 +32,10 @@ interface DocGettingStartedProps {
 }
 
 const PM_COMMANDS: Record<string, string> = {
-  npm: 'npm install @scrollcraft/core@beta @scrollcraft/react@beta',
-  pnpm: 'pnpm add @scrollcraft/core@beta @scrollcraft/react@beta',
-  yarn: 'yarn add @scrollcraft/core@beta @scrollcraft/react@beta',
-  bun: 'bun add @scrollcraft/core@beta @scrollcraft/react@beta',
+  npm: 'npm install @scrollcraft/core @scrollcraft/react',
+  pnpm: 'pnpm add @scrollcraft/core @scrollcraft/react',
+  yarn: 'yarn add @scrollcraft/core @scrollcraft/react',
+  bun: 'bun add @scrollcraft/core @scrollcraft/react',
 };
 
 const FRAMEWORK_SNIPPETS = {
@@ -43,7 +43,7 @@ const FRAMEWORK_SNIPPETS = {
     fileName: 'app/layout.tsx',
     code: `// app/layout.tsx
 import type { Metadata } from 'next';
-import { ScrollProvider } from '@scrollcraft/react';
+import { ScrollCraft } from '@scrollcraft/react';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -58,10 +58,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        {/* Global 3-phase microtask ticker & smooth inertia */}
-        <ScrollProvider smooth={true} respectReducedMotion={true} autoRecalc={true}>
+        {/* Scoped ScrollCraftRuntime, signals DAG & 6-phase demand-driven scheduler */}
+        <ScrollCraft smooth={true} respectReducedMotion={true} autoRecalc={true}>
           {children}
-        </ScrollProvider>
+        </ScrollCraft>
       </body>
     </html>
   );
@@ -71,14 +71,14 @@ export default function RootLayout({
     fileName: 'pages/_app.tsx',
     code: `// pages/_app.tsx
 import type { AppProps } from 'next/app';
-import { ScrollProvider } from '@scrollcraft/react';
+import { ScrollCraft } from '@scrollcraft/react';
 import '../styles/globals.css';
 
 export default function MyApp({ Component, pageProps }: AppProps) {
   return (
-    <ScrollProvider smooth={true} respectReducedMotion={true} autoRecalc={true}>
+    <ScrollCraft smooth={true} respectReducedMotion={true} autoRecalc={true}>
       <Component {...pageProps} />
-    </ScrollProvider>
+    </ScrollCraft>
   );
 }`,
   },
@@ -87,15 +87,15 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     code: `// src/main.tsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { ScrollProvider } from '@scrollcraft/react';
+import { ScrollCraft } from '@scrollcraft/react';
 import App from './App';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <ScrollProvider smooth={true} respectReducedMotion={true}>
+    <ScrollCraft smooth={true} respectReducedMotion={true}>
       <App />
-    </ScrollProvider>
+    </ScrollCraft>
   </React.StrictMode>
 );`,
   },
@@ -103,22 +103,26 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
 const QUICK_START_CODE = `'use client';
 
-import { Parallax, Reveal } from '@scrollcraft/react';
+import { Motion, useScroll, useTransform, useSpring, Reveal } from '@scrollcraft/react';
 
 export function HeroScene() {
+  const { progress } = useScroll();
+  const y = useTransform(progress, [0, 1], [0, 240]);
+  const smoothY = useSpring(y, { stiffness: 120, damping: 20 });
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Layer: Displaces at -0.2x speed to create dimensional depth */}
-      <Parallax speed={-0.2} className="absolute inset-0">
-        <div className="w-full h-full bg-[#161c18]/60" />
-      </Parallax>
+      {/* Signal-bound Motion.div: 0 React commits during continuous scroll */}
+      <Motion.div style={{ y: smoothY }} className="absolute inset-0 bg-[#161c18]/60" />
 
-      {/* Foreground Headline: Enters on viewport intersection with zero layout shift */}
-      <Reveal direction="up" distance={32} duration={0.6}>
-        <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight text-[#F4F1EA] font-display">
-          Make The Web Move
-        </h1>
-      </Reveal>
+      {/* Declarative scroll shorthand */}
+      <Motion.div scroll={{ opacity: [0, 1], scale: [0.92, 1] }} start="top bottom" end="center center">
+        <Reveal direction="up" distance={32} duration={0.6}>
+          <h1 className="text-4xl sm:text-6xl font-black uppercase tracking-tight text-[#F4F1EA] font-display">
+            Make The Web Move
+          </h1>
+        </Reveal>
+      </Motion.div>
     </section>
   );
 }`;
@@ -228,7 +232,7 @@ export const DocGettingStarted: React.FC<DocGettingStartedProps> = () => {
           <ChevronRight className="w-3 h-3 text-muted/60" />
           <span className="text-accent font-bold">GETTING STARTED</span>
           <span className="ml-2 px-1.5 py-0.2 text-[9px] font-mono border border-line-soft bg-white/[0.03] text-muted">
-            v0.2.0 Beta
+            v0.5.0
           </span>
         </div>
 
@@ -341,7 +345,7 @@ export const DocGettingStarted: React.FC<DocGettingStartedProps> = () => {
 
             {/* Release Status */}
             <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-accent border border-accent/40 bg-accent/5 px-2 py-0.5">
-              RELEASE: v0.2.0 BETA
+              RELEASE: v0.5.0
             </div>
           </div>
 
@@ -396,7 +400,7 @@ export const DocGettingStarted: React.FC<DocGettingStartedProps> = () => {
             </HeadingAnchor>
           </div>
           <p className="text-xs sm:text-sm text-muted font-body">
-            Mount <code className="text-accent font-mono font-semibold">&lt;ScrollProvider /&gt;</code> at your application root. This sets up the central 3-phase microtask ticker, inertial motion listener, and automated dimension observer.
+            Mount <code className="text-accent font-mono font-semibold">&lt;ScrollCraft /&gt;</code> (alias of <code className="text-accent font-mono font-semibold">&lt;ScrollProvider /&gt;</code>) at your application root. This initializes a scoped <code className="text-accent font-mono">ScrollCraftRuntime</code>, reactive signal graph, and 6-phase demand-driven scheduler.
           </p>
         </div>
 
@@ -518,7 +522,7 @@ export const DocGettingStarted: React.FC<DocGettingStartedProps> = () => {
           </div>
           <div className="flex items-center gap-3 text-xs font-mono text-muted shrink-0">
             <span className="flex items-center gap-1"><span className="text-accent font-bold">✅</span> SHIPPED</span>
-            <span className="flex items-center gap-1"><span className="text-muted font-bold">🔜</span> v0.3.0</span>
+            <span className="flex items-center gap-1"><span className="text-muted font-bold">🔜</span> Roadmap</span>
             <span className="flex items-center gap-1"><span className="text-muted/40 font-bold">—</span> N/A</span>
           </div>
         </div>
@@ -580,7 +584,7 @@ export const DocGettingStarted: React.FC<DocGettingStartedProps> = () => {
           <div className="p-4 space-y-2 text-xs font-mono text-fg">
             <ul className="list-disc list-inside space-y-2 text-fg/90 font-body leading-relaxed">
               <li><strong className="text-accent font-mono font-bold">Zero React Re-Renders:</strong> Scroll transformations write directly to ref transform styles in the RAF microtask without triggering component re-renders.</li>
-              <li><strong className="text-accent font-mono font-bold">Deterministic 3-Phase Loop:</strong> Measure phase strictly precedes all style writes, eliminating forced synchronous reflows.</li>
+              <li><strong className="text-accent font-mono font-bold">Deterministic 6-Phase Scheduler:</strong> INPUT → MEASURE → SIMULATE → DERIVE → COMMIT → SLEEP eliminates forced synchronous reflows and stops RAF when idle.</li>
               <li><strong className="text-accent font-mono font-bold">Full RSC Compatibility:</strong> Compatible with Next.js 15 Server Components and streaming SSR. Use <code className="text-accent font-mono">asChild</code> to avoid wrapper DOM nodes.</li>
             </ul>
           </div>

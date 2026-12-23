@@ -4,8 +4,6 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Search,
-  ShieldCheck,
-  ArrowRight,
 } from 'lucide-react';
 import { SiteNav } from '@/components/layout/site-nav';
 import { TEST_REGISTRY, TestCategory } from '@/components/test/test-registry';
@@ -41,7 +39,7 @@ export default function TestLabHubPage() {
       <SiteNav variant="sticky" maxWidth="max-w-[1536px]" />
 
       {/* Sticky Telemetry HUD */}
-      <TestHeaderHUD title="ScrollCraft Test Lab" badge="25 Verified Units" />
+      <TestHeaderHUD title="ScrollCraft Test Lab" badge={`${TEST_REGISTRY.length} Verified Units`} />
 
       {/* Main Content */}
       <main className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 w-full space-y-10 flex-1">
@@ -50,7 +48,7 @@ export default function TestLabHubPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
             <div className="inline-flex items-center gap-2 text-accent font-bold uppercase tracking-wider">
               <span className="w-1.5 h-1.5 bg-accent inline-block" />
-              <span>[TEST LAB] 25 PRODUCTION HARDENED UNITS</span>
+              <span>[TEST LAB] {TEST_REGISTRY.length} v0.5.0 UNITS</span>
             </div>
 
             <div className="text-muted text-[11px] font-mono uppercase">
@@ -63,7 +61,7 @@ export default function TestLabHubPage() {
               Interactive Test Lab
             </h1>
             <p className="text-sm sm:text-base text-muted font-body leading-relaxed max-w-3xl">
-              Verified benchmark catalog for all 25 official primitives, high-performance components, and headless hooks. Each unit includes dedicated live telemetry, unconstrained scroll runways, zero-rerender proof, and production code.
+              Interactive benchmark catalog for all {TEST_REGISTRY.length} official ScrollCraft v0.5.0 primitives, components, and reactive hooks. Each unit includes live telemetry, unconstrained scroll runways, zero-rerender verification, and copy-ready code.
             </p>
           </div>
 
@@ -71,7 +69,7 @@ export default function TestLabHubPage() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3 font-mono text-xs text-muted border-t border-b border-line-soft">
             <div>
               <span className="text-muted uppercase">UNITS: </span>
-              <span className="text-accent font-bold">25 HARDENED</span>
+              <span className="text-accent font-bold">{TEST_REGISTRY.length} VERIFIED</span>
             </div>
             <span className="text-line-soft select-none hidden sm:inline">•</span>
             <div>
@@ -86,36 +84,8 @@ export default function TestLabHubPage() {
             <span className="text-line-soft select-none hidden sm:inline">•</span>
             <div>
               <span className="text-muted uppercase">ARCHITECTURE: </span>
-              <span className="text-accent font-bold">3-PHASE MICROTASK</span>
+              <span className="text-accent font-bold">6-PHASE SCHEDULER</span>
             </div>
-          </div>
-
-          {/* Featured Robustness Lab Callout */}
-          <div>
-            <Link
-              href="/test/robust"
-              className="block border border-line-soft hover:border-accent bg-bg/50 hover:bg-bg p-4 sm:p-5 transition-colors group cursor-pointer"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1 font-body">
-                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-accent uppercase tracking-wider">
-                    <ShieldCheck className="w-3.5 h-3.5 text-accent" />
-                    <span>ADVERSARIAL HARDENING BENCHMARK</span>
-                  </div>
-                  <h3 className="font-mono font-bold text-base sm:text-lg uppercase text-fg group-hover:text-accent transition-colors">
-                    Engine Robustness &amp; Adversarial Stress Laboratory
-                  </h3>
-                  <p className="text-xs text-muted max-w-2xl font-body">
-                    In-browser test suite verifying mathematical fuzzing (500+ vectors), 50ms chaos lifecycle resilience, memory soak, and FrustumShield culling.
-                  </p>
-                </div>
-
-                <div className="text-xs font-mono font-bold uppercase text-muted group-hover:text-accent transition-colors inline-flex items-center gap-1.5 shrink-0">
-                  <span>ENTER STRESS LAB</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </Link>
           </div>
         </section>
 
@@ -125,9 +95,9 @@ export default function TestLabHubPage() {
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
             {[
               { id: 'all', label: `ALL (${TEST_REGISTRY.length})` },
-              { id: 'primitives', label: 'PRIMITIVES (6)' },
-              { id: 'components', label: 'COMPONENTS (7)' },
-              { id: 'hooks', label: 'HOOKS (12)' },
+              { id: 'primitives', label: `PRIMITIVES (${TEST_REGISTRY.filter((i) => i.category === 'primitives').length})` },
+              { id: 'components', label: `COMPONENTS (${TEST_REGISTRY.filter((i) => i.category === 'components').length})` },
+              { id: 'hooks', label: `HOOKS (${TEST_REGISTRY.filter((i) => i.category === 'hooks').length})` },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -229,20 +199,15 @@ export default function TestLabHubPage() {
         {filteredItems.length === 0 && (
           <div className="py-16 text-center space-y-4 font-mono">
             <p className="text-muted text-xs uppercase font-bold">
-              NO STANDARD UNIT TESTS FOUND MATCHING &ldquo;{searchQuery}&rdquo;.
+              NO UNIT TESTS FOUND MATCHING &ldquo;{searchQuery}&rdquo;.
             </p>
-            <div className="inline-block p-5 border border-line-soft bg-bg/50 text-left max-w-lg">
-              <span className="text-xs text-accent uppercase font-bold block mb-2">
-                LOOKING FOR STRESS OR RESILIENCE BENCHMARKS?
-              </span>
-              <Link
-                href="/test/robust"
-                className="h-8 px-3 border border-accent bg-accent text-black font-mono font-bold text-xs uppercase hover:opacity-90 transition-opacity inline-flex items-center gap-2"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>EXPLORE ENGINE ROBUSTNESS LAB &rarr;</span>
-              </Link>
-            </div>
+            <button
+              type="button"
+              onClick={() => { setSearchQuery(''); setActiveCategory('all'); }}
+              className="h-8 px-4 border border-accent bg-accent text-black font-mono font-bold text-xs uppercase hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              Reset Filters
+            </button>
           </div>
         )}
       </main>

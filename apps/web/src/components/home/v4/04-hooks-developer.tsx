@@ -6,7 +6,7 @@ import { useScrollCraft } from '@scrollcraft/react';
 import { Copy, Check, ArrowRight } from 'lucide-react';
 import { Eyebrow } from './01-hero';
 
-type HookKey = 'useScrollProgress' | 'useParallax' | 'useReveal' | 'usePin' | 'useScrollTimeline';
+type HookKey = 'useScroll' | 'useTransform' | 'useSpring' | 'useSignalValue' | 'useScrollProgress' | 'useParallax';
 
 interface HookDoc {
   name: string;
@@ -18,6 +18,87 @@ interface HookDoc {
 }
 
 const HOOKS: Record<HookKey, HookDoc> = {
+  useScroll: {
+    name: 'useScroll()',
+    badge: 'v0.5.0 REACTIVE SIGNALS',
+    howItWorks:
+      'Returns stable reactive signals (scrollY, progress, velocity, direction) directly from ScrollCraftRuntime. Bind them to Motion.* components for 0 React re-renders during continuous scroll.',
+    signature: 'useScroll(options?: { target?, offset?, runtime? }): UseScrollReturn',
+    returns: '{ scrollY, progress, velocity, direction } (ReadonlySignal instances)',
+    code: `'use client';
+
+import { Motion, useScroll, useTransform, useSpring } from '@scrollcraft/react';
+
+export function Hero() {
+  const { progress } = useScroll();
+  const y = useTransform(progress, [0, 1], [0, 300]);
+  const opacity = useTransform(progress, [0, 1], [1, 0]);
+  const smoothY = useSpring(y, { stiffness: 120, damping: 20 });
+
+  return (
+    <Motion.div style={{ y: smoothY, opacity }}>
+      ScrollCraft v0.5.0
+    </Motion.div>
+  );
+}`,
+  },
+  useTransform: {
+    name: 'useTransform()',
+    badge: 'DERIVED SIGNAL GRAPH',
+    howItWorks:
+      'Creates a memoized derived signal backed by the glitch-free push-pull DAG. Supports 2-stop linear ranges, multi-stop piecewise interpolation, clamping, and custom mapper functions.',
+    signature: 'useTransform(source, inputRange, outputRange, options?) | useTransform(source, mapper)',
+    returns: 'ReadonlySignal<TOutput>',
+    code: `'use client';
+
+import { Motion, useScroll, useTransform } from '@scrollcraft/react';
+
+export function MorphCard() {
+  const { progress } = useScroll();
+  const scale = useTransform(progress, [0, 0.5, 1], [0.85, 1, 0.92]);
+  const rotate = useTransform(progress, [0, 1], [-4, 4]);
+
+  return <Motion.div style={{ scale, rotate }}>Derived Signal</Motion.div>;
+}`,
+  },
+  useSpring: {
+    name: 'useSpring()',
+    badge: 'DEMAND-DRIVEN PHYSICS',
+    howItWorks:
+      'Wraps FixedStepSpring (120 Hz internal substeps, bounded to 4 substeps/frame) inside the scheduler SIMULATE phase. Wakes automatically on target change and sleeps when settled.',
+    signature: 'useSpring(source: ReadonlySignal<number> | number, config?): ReadonlySignal<number>',
+    returns: 'ReadonlySignal<number>',
+    code: `'use client';
+
+import { Motion, useScroll, useTransform, useSpring } from '@scrollcraft/react';
+
+export function SpringFollower() {
+  const { scrollY } = useScroll();
+  const rawY = useTransform(scrollY, [0, 1000], [0, 240]);
+  const smoothY = useSpring(rawY, { stiffness: 120, damping: 20, mass: 1 });
+
+  return <Motion.div style={{ y: smoothY }}>120 Hz Spring</Motion.div>;
+}`,
+  },
+  useSignalValue: {
+    name: 'useSignalValue()',
+    badge: 'EXPLICIT REACT SUBSCRIPTION',
+    howItWorks:
+      'Opt-in subscription via useSyncExternalStore (React 18/19 concurrent & SSR safe). Re-renders only when the signal value actually changes, solving stale readouts.',
+    signature: 'useSignalValue<T>(signal: ReadonlySignal<T>, serverValue?: T): T',
+    returns: 'T (current signal value)',
+    code: `'use client';
+
+import { useScroll, useTransform, useSignalValue } from '@scrollcraft/react';
+
+export function ScrollPercentage() {
+  const { progress } = useScroll();
+  const pct = useTransform(progress, (p) => Math.round(p * 100));
+  const value = useSignalValue(pct);
+
+  return <span>{value}%</span>;
+}`,
+  },
   useScrollProgress: {
     name: 'useScrollProgress()',
     badge: 'ZERO-RECONCILIATION OBSERVABLE',
@@ -30,12 +111,9 @@ const HOOKS: Record<HookKey, HookDoc> = {
 import { useScrollProgress } from '@scrollcraft/react';
 
 export function ScrollProgressBar() {
-  // progressValue is an observable ScrollValue<number> that updates style directly
   const { progressValue } = useScrollProgress();
-
   return (
     <div className="fixed top-0 inset-x-0 h-0.5 bg-paper/10 z-50">
-      {/* Mutates hardware style directly with zero React re-renders */}
       <div className="h-full bg-lime origin-left" style={{ transform: 'scaleX(var(--p))' }} />
     </div>
   );
@@ -45,7 +123,7 @@ export function ScrollProgressBar() {
     name: 'useParallax()',
     badge: 'DIRECT COMPOSITOR MUTATION',
     howItWorks:
-      'Computes spatial transformation matrices based on element viewport coordinates and writes translate3d styles directly to the DOM during Phase 3 (Render) of the ticker loop, completely bypassing React reconciliation.',
+      'Computes spatial transformation matrices based on element viewport coordinates and writes translate3d styles directly to the DOM during the COMMIT phase, completely bypassing React reconciliation.',
     signature: 'useParallax(ref: RefObject<HTMLElement>, options: { speed?, direction?, easing? }): void',
     returns: 'void (Mutates target DOM style declarations directly on GPU compositor)',
     code: `'use client';
@@ -55,97 +133,13 @@ import { useParallax } from '@scrollcraft/react';
 
 export function DepthSection() {
   const targetRef = useRef<HTMLDivElement>(null);
-  
-  // Directly updates translate3d(0, y, 0) on hardware layer
-  useParallax(targetRef, {
-    speed: 0.25,
-    direction: 'vertical',
-  });
+  useParallax(targetRef, { speed: 0.25, direction: 'vertical' });
 
   return (
     <div ref={targetRef} className="card">
       <h3>Hardware-Accelerated Depth</h3>
     </div>
   );
-}`,
-  },
-  useReveal: {
-    name: 'useReveal()',
-    badge: 'SSR-SAFE OBSERVER POOL',
-    howItWorks:
-      'Coordinates shared IntersectionObserver pools to track viewport intersections. Uses CSS data-attributes ([data-scrollcraft-reveal]) to prevent hydration flashes (zero-FOUC) while managing CSS transition lifecycles.',
-    signature: 'useReveal(ref: RefObject<HTMLElement>, options?: { direction?, distance?, duration?, threshold? }): void',
-    returns: 'void (Observer pool manages active entrance transitions)',
-    code: `'use client';
-
-import { useRef } from 'react';
-import { useReveal } from '@scrollcraft/react';
-
-export function Headline() {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-
-  useReveal(titleRef, {
-    direction: 'up',
-    distance: 24,
-    duration: 0.6,
-  });
-
-  return (
-    <h2 ref={titleRef} className="text-3xl font-bold uppercase">
-      Fluid Entrance Without Layout Shift
-    </h2>
-  );
-}`,
-  },
-  usePin: {
-    name: 'usePin()',
-    badge: 'CONTAINING-BLOCK PINNING',
-    howItWorks:
-      'Leverages native position: sticky with automated spacer calculation to preserve natural document flow. Detects containing-block boundaries and cleanly dismantles all ghost spacer elements when the component unmounts.',
-    signature: 'usePin(ref: RefObject<HTMLElement>, options: { top?, pinSpacing?, anticipatePin? }): void',
-    returns: 'void (Manages sticky layout pinning lifecycle and spacer cleanup)',
-    code: `'use client';
-
-import { useRef } from 'react';
-import { usePin } from '@scrollcraft/react';
-
-export function PinnedSidebar() {
-  const sidebarRef = useRef<HTMLDivElement>(null);
-
-  usePin(sidebarRef, {
-    top: 80,
-    pinSpacing: 400,
-  });
-
-  return (
-    <aside ref={sidebarRef} className="sidebar">
-      <div>Sticky Navigation Control</div>
-    </aside>
-  );
-}`,
-  },
-  useScrollTimeline: {
-    name: 'useScrollTimeline()',
-    badge: 'NORMALIZED KEYFRAME SOLVER',
-    howItWorks:
-      'Interpolates normalized multi-track keyframe definitions ([0.0, 1.0]) against viewport scroll progress, evaluating cubic bezier easing and writing composite matrix styles without touching React component state.',
-    signature: 'useScrollTimeline(target: RefObject<HTMLElement>, keyframes: KeyframeTrack[]): void',
-    returns: 'void (Drives multi-segment keyframe transformations)',
-    code: `'use client';
-
-import { useRef } from 'react';
-import { useScrollTimeline } from '@scrollcraft/react';
-
-export function TimelineCanvas() {
-  const canvasRef = useRef<HTMLDivElement>(null);
-
-  useScrollTimeline(canvasRef, [
-    { at: 0.0, opacity: 0, scale: 0.9 },
-    { at: 0.5, opacity: 1, scale: 1.0 },
-    { at: 1.0, opacity: 0.2, scale: 1.05 },
-  ]);
-
-  return <div ref={canvasRef} className="timeline-stage" />;
 }`,
   },
 };
@@ -190,7 +184,7 @@ function LiveTelemetry() {
 }
 
 export function HooksDeveloperSection() {
-  const [activeHook, setActiveHook] = useState<HookKey>('useScrollProgress');
+  const [activeHook, setActiveHook] = useState<HookKey>('useScroll');
   const [copied, setCopied] = useState(false);
 
   const doc = HOOKS[activeHook];
